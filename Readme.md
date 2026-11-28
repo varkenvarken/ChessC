@@ -72,3 +72,8 @@ Supported search limits include `depth`, `movetime`, `wtime`, `btime`, `winc`,
 - `include/chess_types.h` defines shared engine data structures and constants.
 - `include/negamax.h` declares the search interface used by the UCI server.
 - `include/opening_book.h` declares the opening-book interface.
+
+## Performance tests
+
+use `sudo sysctl -w kernel.perf_event_paranoid=1` outside of the container
+before running scripts/profile.dh

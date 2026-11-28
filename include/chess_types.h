@@ -32,6 +32,14 @@ typedef enum {
     WHITE = 1
 } Side;
 
+typedef enum {
+    NO_CASTLING = 0,
+    WHITE_KINGSIDE_CASTLE = 1 << 0,
+    WHITE_QUEENSIDE_CASTLE = 1 << 1,
+    BLACK_KINGSIDE_CASTLE = 1 << 2,
+    BLACK_QUEENSIDE_CASTLE = 1 << 3
+} CastlingRight;
+
 #define START_FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
 typedef struct {
@@ -41,15 +49,20 @@ typedef struct {
 } Move;
 
 typedef struct {
-    int sq[64];
+    int sq[BOARD_SQUARES];
     int side_to_move;
+    int castling_rights;
+    int en_passant_square;
     uint64_t nodes;
 } Board;
 
 typedef struct {
     Move move;
     int captured;
+    int captured_square;
     int prev_stm;
+    int prev_castling_rights;
+    int prev_en_passant_square;
     bool valid;
 } UndoInfo;
 

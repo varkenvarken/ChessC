@@ -18,10 +18,21 @@
 #define WHITE_PROMOTION_RANK 7
 #define BLACK_PROMOTION_RANK 0
 #define NO_MOVE_UCI "0000"
+#define WHITE_QUEENSIDE_ROOK_SQUARE 0
+#define WHITE_KINGSIDE_ROOK_SQUARE 7
+#define BLACK_QUEENSIDE_ROOK_SQUARE 56
+#define BLACK_KINGSIDE_ROOK_SQUARE 63
+#define CASTLING_KING_FILE 4
+#define CASTLING_QUEENSIDE_DESTINATION_FILE 2
+#define CASTLING_QUEENSIDE_ROOK_DESTINATION_FILE 3
+#define CASTLING_KINGSIDE_ROOK_DESTINATION_FILE 5
+#define CASTLING_KINGSIDE_DESTINATION_FILE 6
 
 /* =========================================================================
  * BOARD AND MOVE HELPERS
  * ========================================================================= */
+
+static int square_from_uci(const char *uci_square);
 
 static int char_to_piece(char c) {
     int sign = (c >= 'A' && c <= 'Z') ? WHITE : BLACK;
@@ -47,6 +58,9 @@ static void board_from_fen(Board *board, const char *fen) {
     char *saveptr = NULL;
     char *placement = strtok_r(fen_buffer, " \t", &saveptr);
     char *side_field = strtok_r(NULL, " \t", &saveptr);
+    char *castling_field = strtok_r(NULL, " \t", &saveptr);
+    char *en_passant_field = strtok_r(NULL, " \t", &saveptr);
+    board->en_passant_square = INVALID_SQUARE;
 
     int rank = WHITE_PROMOTION_RANK;
     int file = 0;
@@ -68,6 +82,22 @@ static void board_from_fen(Board *board, const char *fen) {
 
     if (side_field && strcmp(side_field, "b") == 0) {
         board->side_to_move = BLACK;
+    }
+
+    if (castling_field && strcmp(castling_field, "-") != 0) {
+        for (const char *right = castling_field; *right; right++) {
+            switch (*right) {
+                case 'K': board->castling_rights |= WHITE_KINGSIDE_CASTLE; break;
+                case 'Q': board->castling_rights |= WHITE_QUEENSIDE_CASTLE; break;
+                case 'k': board->castling_rights |= BLACK_KINGSIDE_CASTLE; break;
+                case 'q': board->castling_rights |= BLACK_QUEENSIDE_CASTLE; break;
+                default: break;
+            }
+        }
+    }
+
+    if (en_passant_field && strcmp(en_passant_field, "-") != 0) {
+        board->en_passant_square = square_from_uci(en_passant_field);
     }
 }
 
@@ -111,6 +141,134 @@ static int piece_value(int piece) {
     static const int values[KING + 1] = {0, 100, 320, 330, 500, 900, 20000};
     int piece_type = piece < EMPTY ? -piece : piece;
     return (piece_type >= EMPTY && piece_type <= KING) ? values[piece_type] : EMPTY;
+}
+
+static bool is_square_attacked(const Board *board, int square, int attacking_side) {
+    static const int knight_rank_offsets[8] = {-2, -2, -1, -1, 1, 1, 2, 2};
+    static const int knight_file_offsets[8] = {-1, 1, -2, 2, -2, 2, -1, 1};
+    static const int direction_rank_offsets[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
+    static const int direction_file_offsets[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
+
+    int target_rank = square / BOARD_FILES;
+    int target_file = square % BOARD_FILES;
+
+    int pawn_rank = target_rank - attacking_side;
+    for (int file_offset = -1; file_offset <= 1; file_offset += 2) {
+        int pawn_file = target_file + file_offset;
+        if (pawn_rank >= 0 && pawn_rank < BOARD_RANKS &&
+            pawn_file >= 0 && pawn_file < BOARD_FILES &&
+            board->sq[pawn_rank * BOARD_FILES + pawn_file] ==
+                attacking_side * PAWN) {
+            return true;
+        }
+    }
+
+    for (int offset = 0; offset < 8; offset++) {
+        int knight_rank = target_rank + knight_rank_offsets[offset];
+        int knight_file = target_file + knight_file_offsets[offset];
+        if (knight_rank >= 0 && knight_rank < BOARD_RANKS &&
+            knight_file >= 0 && knight_file < BOARD_FILES &&
+            board->sq[knight_rank * BOARD_FILES + knight_file] ==
+                attacking_side * KNIGHT) {
+            return true;
+        }
+    }
+
+    for (int rank_offset = -1; rank_offset <= 1; rank_offset++) {
+        for (int file_offset = -1; file_offset <= 1; file_offset++) {
+            if (rank_offset == 0 && file_offset == 0) continue;
+            int king_rank = target_rank + rank_offset;
+            int king_file = target_file + file_offset;
+            if (king_rank >= 0 && king_rank < BOARD_RANKS &&
+                king_file >= 0 && king_file < BOARD_FILES &&
+                board->sq[king_rank * BOARD_FILES + king_file] ==
+                    attacking_side * KING) {
+                return true;
+            }
+        }
+    }
+
+    for (int direction = 0; direction < 8; direction++) {
+        int rank_offset = direction_rank_offsets[direction];
+        int file_offset = direction_file_offsets[direction];
+        int scan_rank = target_rank + rank_offset;
+        int scan_file = target_file + file_offset;
+        while (scan_rank >= 0 && scan_rank < BOARD_RANKS &&
+               scan_file >= 0 && scan_file < BOARD_FILES) {
+            int piece = board->sq[scan_rank * BOARD_FILES + scan_file];
+            if (piece != EMPTY) {
+                int piece_type = piece > EMPTY ? piece : -piece;
+                bool diagonal = rank_offset != 0 && file_offset != 0;
+                if ((piece > EMPTY ? WHITE : BLACK) == attacking_side &&
+                    (piece_type == QUEEN ||
+                     (diagonal && piece_type == BISHOP) ||
+                     (!diagonal && piece_type == ROOK))) {
+                    return true;
+                }
+                break;
+            }
+            scan_rank += rank_offset;
+            scan_file += file_offset;
+        }
+    }
+    return false;
+}
+
+static void add_castling_move(
+    const Board *board,
+    int side,
+    bool king_side,
+    Move *moves,
+    int *move_count
+) {
+    int home_rank = side == WHITE ? 0 : BOARD_RANKS - 1;
+    int king_start = home_rank * BOARD_FILES + CASTLING_KING_FILE;
+    int rook_file = king_side ? BOARD_FILES - 1 : 0;
+    int rook_start = home_rank * BOARD_FILES + rook_file;
+    int king_destination_file =
+        king_side ? CASTLING_KINGSIDE_DESTINATION_FILE
+                  : CASTLING_QUEENSIDE_DESTINATION_FILE;
+    int king_destination =
+        home_rank * BOARD_FILES + king_destination_file;
+    int castling_right;
+    if (side == WHITE) {
+        castling_right = king_side
+            ? WHITE_KINGSIDE_CASTLE
+            : WHITE_QUEENSIDE_CASTLE;
+    } else {
+        castling_right = king_side
+            ? BLACK_KINGSIDE_CASTLE
+            : BLACK_QUEENSIDE_CASTLE;
+    }
+
+    if ((board->castling_rights & castling_right) == 0 ||
+        board->sq[king_start] != side * KING ||
+        board->sq[rook_start] != side * ROOK) {
+        return;
+    }
+
+    int step = king_side ? 1 : -1;
+    for (int file = CASTLING_KING_FILE + step;
+         file != rook_file;
+         file += step) {
+        if (board->sq[home_rank * BOARD_FILES + file] != EMPTY) {
+            return;
+        }
+    }
+
+    /* A king may neither castle out of, through, nor into check. */
+    for (int file = CASTLING_KING_FILE;
+         file != king_destination_file + step;
+         file += step) {
+        int square = home_rank * BOARD_FILES + file;
+        if (is_square_attacked(board, square, -side)) {
+            return;
+        }
+    }
+
+    if (*move_count < MAX_MOVES) {
+        moves[(*move_count)++] = (Move){king_start, king_destination, 0};
+    }
 }
 
 static int generate_pseudo_legal_moves(const Board *board, Move *out) {
@@ -189,6 +347,13 @@ static int generate_pseudo_legal_moves(const Board *board, Move *out) {
                             } else if (count < MAX_MOVES) {
                                 out[count++] = (Move){square, capture_square, 0};
                             }
+                        } else if (target == EMPTY &&
+                                   capture_square == board->en_passant_square &&
+                                   board->sq[capture_square -
+                                             side_to_move * BOARD_FILES] ==
+                                       -side_to_move * PAWN &&
+                                   count < MAX_MOVES) {
+                            out[count++] = (Move){square, capture_square, 0};
                         }
                     }
                 }
@@ -246,30 +411,111 @@ static int generate_pseudo_legal_moves(const Board *board, Move *out) {
                     next_file += file_offsets[offset];
                 }
             }
+            if (piece_type == KING) {
+                add_castling_move(board, side_to_move, true, out, &count);
+                add_castling_move(board, side_to_move, false, out, &count);
+            }
         }
     }
     return count;
 }
 
+static void clear_rook_castling_right(int *castling_rights, int square) {
+    switch (square) {
+        case WHITE_QUEENSIDE_ROOK_SQUARE:
+            *castling_rights &= ~WHITE_QUEENSIDE_CASTLE;
+            break;
+        case WHITE_KINGSIDE_ROOK_SQUARE:
+            *castling_rights &= ~WHITE_KINGSIDE_CASTLE;
+            break;
+        case BLACK_QUEENSIDE_ROOK_SQUARE:
+            *castling_rights &= ~BLACK_QUEENSIDE_CASTLE;
+            break;
+        case BLACK_KINGSIDE_ROOK_SQUARE:
+            *castling_rights &= ~BLACK_KINGSIDE_CASTLE;
+            break;
+        default:
+            break;
+    }
+}
+
+static bool is_castling_move(Move move, int moving_piece) {
+    return (moving_piece == WHITE * KING ||
+            moving_piece == BLACK * KING) &&
+           (move.to - move.from == 2 || move.from - move.to == 2);
+}
+
+static void move_castling_rook(Board *board, Move move, int side, bool undo) {
+    bool king_side = move.to > move.from;
+    int home_rank = side == WHITE ? 0 : BOARD_RANKS - 1;
+    int rook_from_file = king_side ? BOARD_FILES - 1 : 0;
+    int rook_to_file = king_side
+        ? CASTLING_KINGSIDE_ROOK_DESTINATION_FILE
+        : CASTLING_QUEENSIDE_ROOK_DESTINATION_FILE;
+    int rook_from = home_rank * BOARD_FILES + rook_from_file;
+    int rook_to = home_rank * BOARD_FILES + rook_to_file;
+    int source = undo ? rook_to : rook_from;
+    int destination = undo ? rook_from : rook_to;
+    board->sq[destination] = board->sq[source];
+    board->sq[source] = EMPTY;
+}
+
 static UndoInfo make_move(Board *board, Move move) {
+    int moving_piece = board->sq[move.from];
+    int moving_side = board->side_to_move;
+    int captured_square = move.to;
+    bool is_en_passant =
+        moving_piece == moving_side * PAWN &&
+        move.to == board->en_passant_square &&
+        board->sq[move.to] == EMPTY &&
+        move.from % BOARD_FILES != move.to % BOARD_FILES;
+    if (is_en_passant) {
+        captured_square = move.to - moving_side * BOARD_FILES;
+    }
+
     UndoInfo undo = {
         .move = move,
-        .captured = board->sq[move.to],
-        .prev_stm = board->side_to_move,
+        .captured = board->sq[captured_square],
+        .captured_square = captured_square,
+        .prev_stm = moving_side,
+        .prev_castling_rights = board->castling_rights,
+        .prev_en_passant_square = board->en_passant_square,
         .valid = true
     };
-    int moving_piece = board->sq[move.from];
     int placed_piece = moving_piece;
     if (move.promo) {
-        int side = moving_piece > EMPTY ? WHITE : BLACK;
         switch (move.promo) {
-            case 'q': placed_piece = side * QUEEN; break;
-            case 'r': placed_piece = side * ROOK; break;
-            case 'b': placed_piece = side * BISHOP; break;
-            case 'n': placed_piece = side * KNIGHT; break;
+            case 'q': placed_piece = moving_side * QUEEN; break;
+            case 'r': placed_piece = moving_side * ROOK; break;
+            case 'b': placed_piece = moving_side * BISHOP; break;
+            case 'n': placed_piece = moving_side * KNIGHT; break;
             default: break;
         }
     }
+
+    if (moving_piece == moving_side * KING) {
+        int side_castling_rights = moving_side == WHITE
+            ? WHITE_KINGSIDE_CASTLE | WHITE_QUEENSIDE_CASTLE
+            : BLACK_KINGSIDE_CASTLE | BLACK_QUEENSIDE_CASTLE;
+        board->castling_rights &= ~side_castling_rights;
+    } else if (moving_piece == moving_side * ROOK) {
+        clear_rook_castling_right(&board->castling_rights, move.from);
+    }
+    if (undo.captured == -moving_side * ROOK) {
+        clear_rook_castling_right(&board->castling_rights, captured_square);
+    }
+
+    board->en_passant_square = INVALID_SQUARE;
+    if (moving_piece == moving_side * PAWN &&
+        (move.to - move.from == 2 * BOARD_FILES ||
+         move.from - move.to == 2 * BOARD_FILES)) {
+        board->en_passant_square = (move.from + move.to) / 2;
+    }
+
+    if (is_castling_move(move, moving_piece)) {
+        move_castling_rook(board, move, moving_side, false);
+    }
+    board->sq[captured_square] = EMPTY;
     board->sq[move.to] = placed_piece;
     board->sq[move.from] = EMPTY;
     board->side_to_move = -board->side_to_move;
@@ -280,11 +526,21 @@ static void unmake_move(Board *board, UndoInfo undo) {
     if (!undo.valid) return;
     board->side_to_move = undo.prev_stm;
     int moving_piece = board->sq[undo.move.to];
+    if (is_castling_move(undo.move, moving_piece)) {
+        move_castling_rook(board, undo.move, undo.prev_stm, true);
+    }
     if (undo.move.promo) {
         moving_piece = (moving_piece > EMPTY ? WHITE : BLACK) * PAWN;
     }
     board->sq[undo.move.from] = moving_piece;
-    board->sq[undo.move.to] = undo.captured;
+    board->sq[undo.move.to] = undo.captured_square == undo.move.to
+        ? undo.captured
+        : EMPTY;
+    if (undo.captured_square != undo.move.to) {
+        board->sq[undo.captured_square] = undo.captured;
+    }
+    board->castling_rights = undo.prev_castling_rights;
+    board->en_passant_square = undo.prev_en_passant_square;
 }
 
 static void apply_uci_move_str(Board *board, const char *uci) {
@@ -299,26 +555,48 @@ static void apply_uci_move_str(Board *board, const char *uci) {
     }
 }
 
+static char piece_to_char(int piece) {
+    static const char piece_symbols[] = " pnbrqk";
+    int piece_type = piece < EMPTY ? -piece : piece;
+    if (piece_type > KING) return '?';
+
+    char symbol = piece_symbols[piece_type];
+    if (piece > EMPTY) {
+        symbol = (char)(symbol - ('a' - 'A'));
+    }
+    return symbol;
+}
+
+void print_board_ascii(const GameState *game) {
+    Board board;
+    board_from_fen(&board, game->use_startpos ? START_FEN : game->start_fen);
+    for (int move_index = 0; move_index < game->move_count; move_index++) {
+        apply_uci_move_str(&board, game->moves[move_index]);
+    }
+
+    printf("  +---+---+---+---+---+---+---+---+\n");
+    for (int rank = BOARD_RANKS - 1; rank >= 0; rank--) {
+        printf("%d |", rank + 1);
+        for (int file = 0; file < BOARD_FILES; file++) {
+            int square = rank * BOARD_FILES + file;
+            printf(" %c |", piece_to_char(board.sq[square]));
+        }
+        printf("\n  +---+---+---+---+---+---+---+---+\n");
+    }
+    printf("    a   b   c   d   e   f   g   h\n");
+}
+
 static bool is_king_attacked(const Board *board, int side_defending) {
     int king_piece = KING * side_defending;
-    int king_square = -1;
+    int king_square = INVALID_SQUARE;
     for (int square = 0; square < BOARD_SQUARES; square++) {
         if (board->sq[square] == king_piece) {
             king_square = square;
             break;
         }
     }
-    if (king_square < 0) return true;
-
-    Board opponent_view = *board;
-    opponent_view.side_to_move = -side_defending;
-    Move opp_moves[MAX_MOVES];
-    int opponent_move_count =
-        generate_pseudo_legal_moves(&opponent_view, opp_moves);
-    for (int i = 0; i < opponent_move_count; i++) {
-        if (opp_moves[i].to == king_square) return true;
-    }
-    return false;
+    return king_square == INVALID_SQUARE ||
+           is_square_attacked(board, king_square, -side_defending);
 }
 
 static int evaluate_stm(const Board *board) {

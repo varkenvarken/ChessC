@@ -16,6 +16,10 @@ void search_best_move(const GameState *game, const SearchLimits *limits,
     snprintf(out_bestmove, out_size, "e2e4");
 }
 
+void print_board_ascii(const GameState *game) {
+    (void)game;
+}
+
 static void test_new_game_and_position_parsing(void) {
     GameState game;
     memset(&game, 0x7f, sizeof(game));

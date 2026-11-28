@@ -13,11 +13,14 @@ static int contains_move(const Move *moves, int count, int from, int to, char pr
 
 static void test_fen_and_piece_conversion(void) {
     Board board;
-    board_from_fen(&board, "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1");
-    assert(board.side_to_move == -1);
+    board_from_fen(&board, "4k3/8/8/8/8/8/4P3/4K3 b Kq e3 0 1");
+    assert(board.side_to_move == BLACK);
     assert(board.sq[4] == 6);
     assert(board.sq[12] == 1);
     assert(board.sq[60] == -6);
+    assert(board.castling_rights ==
+           (WHITE_KINGSIDE_CASTLE | BLACK_QUEENSIDE_CASTLE));
+    assert(board.en_passant_square == 20);
     assert(char_to_piece('Q') == 5);
     assert(char_to_piece('n') == -2);
     assert(char_to_piece('?') == 0);
@@ -36,6 +39,88 @@ static void test_move_generation(void) {
     count = generate_pseudo_legal_moves(&board, moves);
     assert(contains_move(moves, count, 48, 56, 'q'));
     assert(contains_move(moves, count, 48, 56, 'n'));
+}
+
+static void test_en_passant_generation_and_undo(void) {
+    Board board;
+    Move moves[MAX_MOVES];
+    board_from_fen(&board, "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1");
+    int count = generate_pseudo_legal_moves(&board, moves);
+    assert(contains_move(moves, count, 36, 43, 0));
+
+    Board original = board;
+    UndoInfo undo = make_move(&board, (Move){36, 43, 0});
+    assert(board.sq[43] == WHITE * PAWN);
+    assert(board.sq[35] == EMPTY);
+    assert(board.en_passant_square == INVALID_SQUARE);
+    unmake_move(&board, undo);
+    assert(memcmp(&board, &original, sizeof(board)) == 0);
+
+    board_from_fen(&board, "4k3/8/8/3pP3/8/8/8/4K3 w - - 0 1");
+    count = generate_pseudo_legal_moves(&board, moves);
+    assert(!contains_move(moves, count, 36, 43, 0));
+
+    board_from_fen(&board, "k7/8/8/K4pPr/8/8/8/8 w - f6 0 1");
+    count = generate_pseudo_legal_moves(&board, moves);
+    assert(contains_move(moves, count, 38, 45, 0));
+    UndoInfo pinned_capture_undo = make_move(&board, (Move){38, 45, 0});
+    assert(is_king_attacked(&board, WHITE));
+    unmake_move(&board, pinned_capture_undo);
+
+    board_from_fen(&board, "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1");
+    apply_uci_move_str(&board, "e2e4");
+    assert(board.en_passant_square == 20);
+}
+
+static void test_castling_generation_and_undo(void) {
+    Board board;
+    Move moves[MAX_MOVES];
+    board_from_fen(&board, "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+    int count = generate_pseudo_legal_moves(&board, moves);
+    assert(contains_move(moves, count, 4, 6, 0));
+    assert(contains_move(moves, count, 4, 2, 0));
+
+    Board original = board;
+    UndoInfo undo = make_move(&board, (Move){4, 6, 0});
+    assert(board.sq[6] == WHITE * KING);
+    assert(board.sq[5] == WHITE * ROOK);
+    assert(board.sq[7] == EMPTY);
+    assert(board.castling_rights ==
+           (BLACK_KINGSIDE_CASTLE | BLACK_QUEENSIDE_CASTLE));
+    unmake_move(&board, undo);
+    assert(memcmp(&board, &original, sizeof(board)) == 0);
+
+    board.side_to_move = BLACK;
+    count = generate_pseudo_legal_moves(&board, moves);
+    assert(contains_move(moves, count, 60, 62, 0));
+    assert(contains_move(moves, count, 60, 58, 0));
+    original = board;
+    undo = make_move(&board, (Move){60, 58, 0});
+    assert(board.sq[58] == BLACK * KING);
+    assert(board.sq[59] == BLACK * ROOK);
+    assert(board.sq[56] == EMPTY);
+    unmake_move(&board, undo);
+    assert(memcmp(&board, &original, sizeof(board)) == 0);
+
+    board_from_fen(&board, "k4r2/8/8/8/8/8/8/R3K2R w KQ - 0 1");
+    count = generate_pseudo_legal_moves(&board, moves);
+    assert(!contains_move(moves, count, 4, 6, 0));
+    assert(contains_move(moves, count, 4, 2, 0));
+
+    board_from_fen(&board, "k3r3/8/8/8/8/8/8/R3K2R w KQ - 0 1");
+    count = generate_pseudo_legal_moves(&board, moves);
+    assert(!contains_move(moves, count, 4, 6, 0));
+    assert(!contains_move(moves, count, 4, 2, 0));
+
+    board_from_fen(&board, "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+    apply_uci_move_str(&board, "a1a8");
+    assert((board.castling_rights & WHITE_QUEENSIDE_CASTLE) == 0);
+    assert((board.castling_rights & BLACK_QUEENSIDE_CASTLE) == 0);
+
+    board_from_fen(&board, "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+    apply_uci_move_str(&board, "e1e2");
+    assert((board.castling_rights &
+            (WHITE_KINGSIDE_CASTLE | WHITE_QUEENSIDE_CASTLE)) == 0);
 }
 
 static void test_make_unmake_and_uci_moves(void) {
@@ -103,6 +188,8 @@ static void test_public_search(void) {
 int main(void) {
     test_fen_and_piece_conversion();
     test_move_generation();
+    test_en_passant_generation_and_undo();
+    test_castling_generation_and_undo();
     test_make_unmake_and_uci_moves();
     test_evaluation_and_attacks();
     test_move_order_and_search_terminals();

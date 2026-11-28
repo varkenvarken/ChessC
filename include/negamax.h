@@ -13,6 +13,8 @@ void search_best_move(
     size_t out_size
 );
 
+void print_board_ascii(const GameState *game);
+
 /* Run a fixed-depth search and optionally return its cumulative search nodes
  * and elapsed wall-clock nanoseconds. Set report_info false for benchmarks. */
 void search_best_move_with_metrics(

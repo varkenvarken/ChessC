@@ -288,6 +288,11 @@ int main(void) {
             pthread_mutex_lock(&rt.mtx);
             parse_position(cmd, &rt.game);
             pthread_mutex_unlock(&rt.mtx);
+        } else if (strcmp(cmd, "ascii") == 0) {
+            pthread_mutex_lock(&rt.mtx);
+            GameState game_copy = rt.game;
+            pthread_mutex_unlock(&rt.mtx);
+            print_board_ascii(&game_copy);
         } else if (strncmp(cmd, "go", 2) == 0 && (cmd[2] == '\0' || cmd[2] == ' ' || cmd[2] == '\t')) {
             SearchLimits limits;
             parse_go(cmd, &limits);

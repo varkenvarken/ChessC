@@ -40,14 +40,15 @@ static int read_positions(const char *path, BenchmarkPosition *positions, size_t
         lineno++;
         if (is_blank_or_comment(line)) continue;
         line[strcspn(line, "\r\n")] = '\0';
-        char *separator = strchr(line, '|');
+        char *position = line;
+        char *separator = strchr(position, '|');
         if (!separator) {
             fprintf(stderr, "benchmark: %s:%zu: expected phase|FEN\n", path, lineno);
             fclose(file);
             return -1;
         }
         *separator++ = '\0';
-        while (isspace((unsigned char)*line)) line++;
+        while (isspace((unsigned char)*position)) position++;
         char *phase_end = line + strlen(line);
         while (phase_end > line && isspace((unsigned char)phase_end[-1])) *--phase_end = '\0';
         while (isspace((unsigned char)*separator)) separator++;

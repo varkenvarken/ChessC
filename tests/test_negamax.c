@@ -40,7 +40,7 @@ static void test_move_generation(void) {
 
 static void test_make_unmake_and_uci_moves(void) {
     Board board;
-    board_from_fen(&board, "4k3/P7/8/8/8/8/8/4K3 w - - 0 1");
+    board_from_fen(&board, "4k3/P7/8/8/8/8/4P3/4K3 w - - 0 1");
     UndoInfo undo = make_move(&board, (Move){48, 56, 'q'});
     assert(board.sq[56] == 5 && board.sq[48] == 0 && board.side_to_move == -1);
     unmake_move(&board, undo);

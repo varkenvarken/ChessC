@@ -13,6 +13,25 @@
 #define INF_SCORE 100000
 #define MATE_SCORE 90000
 
+#define BOARD_FILES 8
+#define BOARD_RANKS 8
+#define BOARD_SQUARES (BOARD_FILES * BOARD_RANKS)
+
+typedef enum {
+    EMPTY = 0,
+    PAWN = 1,
+    KNIGHT = 2,
+    BISHOP = 3,
+    ROOK = 4,
+    QUEEN = 5,
+    KING = 6
+} PieceType;
+
+typedef enum {
+    BLACK = -1,
+    WHITE = 1
+} Side;
+
 #define START_FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
 typedef struct {

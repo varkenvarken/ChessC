@@ -1,0 +1,81 @@
+#ifndef CHESS_TYPES_H
+#define CHESS_TYPES_H
+
+#include <pthread.h>
+#include <stdatomic.h>
+#include <stdbool.h>
+#include <stdint.h>
+
+#define MAX_CMD_LEN 8192
+#define MAX_MOVE_LEN 16
+#define MAX_GAME_MOVES 1024
+#define MAX_MOVES 256
+#define INF_SCORE 100000
+#define MATE_SCORE 90000
+
+#define START_FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+
+typedef struct {
+    int from;
+    int to;
+    char promo;
+} Move;
+
+typedef struct {
+    int sq[64];
+    int side_to_move;
+    uint64_t nodes;
+} Board;
+
+typedef struct {
+    Move move;
+    int captured;
+    int prev_stm;
+    bool valid;
+} UndoInfo;
+
+typedef struct {
+    char start_fen[256];
+    bool use_startpos;
+    char moves[MAX_GAME_MOVES][MAX_MOVE_LEN];
+    int move_count;
+    bool white_to_move;
+} GameState;
+
+typedef struct {
+    int depth;
+    int movetime_ms;
+    int wtime_ms;
+    int btime_ms;
+    int winc_ms;
+    int binc_ms;
+    bool infinite;
+} SearchLimits;
+
+typedef struct {
+    pthread_mutex_t mtx;
+    pthread_cond_t cv;
+    pthread_t search_thread;
+    pthread_t timer_thread;
+
+    bool has_search_thread;
+    bool has_timer_thread;
+    bool search_active;
+    bool timer_active;
+    bool bestmove_printed;
+    bool quitting;
+
+    int deadline_ms;
+    atomic_bool stop_flag;
+
+    GameState game;
+    SearchLimits limits;
+} EngineRuntime;
+
+typedef struct {
+    bool aborted;
+    int score;
+    Move best_move;
+} SearchContext;
+
+#endif

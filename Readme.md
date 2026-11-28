@@ -33,11 +33,20 @@ make test
 
 ## Run
 
-Start the engine directly:
+Start the engine directly. `make` copies `src/opening_book.txt` next to the
+executable as `build/opening_book.txt`, so the default book is found regardless
+of the working directory:
 
 ```sh
 ./build/uci_server
 ```
+
+Pass `--openingbook PATH` (or `--openingbook=PATH`) to load a different book.
+Each non-empty line contains an opening name, a colon, and its moves in UCI
+coordinate notation, for example `Italian Game: e2e4 e7e5 g1f3`. The server
+loads and validates the book at startup. The UCI `OwnBook` check option is
+enabled by default; set it to `false` to disable book moves. `info string`
+reports whether each `go` command is using the book.
 
 It reads UCI commands from standard input and writes responses to standard
 output. For example:
@@ -56,7 +65,10 @@ Supported search limits include `depth`, `movetime`, `wtime`, `btime`, `winc`,
 
 - `src/uci_server.c` contains UCI parsing, engine runtime state, and timer and
   search thread management.
+- `src/opening_book.c` loads opening lines, resolves the default book path, and
+  finds matching book moves.
 - `src/negamax.c` contains board and move helpers plus the iterative-deepening
   negamax search.
 - `include/chess_types.h` defines shared engine data structures and constants.
 - `include/negamax.h` declares the search interface used by the UCI server.
+- `include/opening_book.h` declares the opening-book interface.

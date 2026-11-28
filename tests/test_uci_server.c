@@ -49,6 +49,51 @@ static void test_go_parsing(void) {
     assert(limits.infinite && limits.depth == 0 && limits.movetime_ms == 0);
 }
 
+static void test_opening_book(void) {
+    OpeningBook *book = opening_book_load("src/opening_book.txt");
+    assert(book != NULL);
+
+    GameState game = {0};
+    game.use_startpos = true;
+    char move[MAX_MOVE_LEN];
+    assert(opening_book_find_move(book, &game, move, sizeof(move)));
+    assert(strcmp(move, "e2e4") == 0);
+
+    parse_position("position startpos moves e2e4 e7e5", &game);
+    assert(opening_book_find_move(book, &game, move, sizeof(move)));
+    assert(strcmp(move, "g1f3") == 0);
+
+    parse_position("position startpos moves e2e4 d2d4", &game);
+    assert(!opening_book_find_move(book, &game, move, sizeof(move)));
+    parse_position("position fen 8/8/8/8/8/8/8/K6k w - - 0 1", &game);
+    assert(!opening_book_find_move(book, &game, move, sizeof(move)));
+    opening_book_free(book);
+}
+
+static void test_own_book_option_and_cli(void) {
+    bool own_book = true;
+    assert(parse_own_book_option("setoption name OwnBook value false", &own_book));
+    assert(!own_book);
+    assert(parse_own_book_option("setoption name OwnBook value true", &own_book));
+    assert(own_book);
+    assert(!parse_own_book_option("setoption name OtherOption value true", &own_book));
+
+    const char *path = NULL;
+    char *args[] = {"uci_server", "--openingbook", "custom.txt"};
+    assert(opening_book_parse_args(3, args, &path));
+    assert(strcmp(path, "custom.txt") == 0);
+    char *equals_args[] = {"uci_server", "--openingbook=other.txt"};
+    assert(opening_book_parse_args(2, equals_args, &path));
+    assert(strcmp(path, "other.txt") == 0);
+
+    char *default_args[] = {"/tmp/bin/uci_server"};
+    assert(opening_book_parse_args(1, default_args, &path));
+    assert(path == NULL);
+    char default_path[MAX_CMD_LEN];
+    assert(opening_book_default_path(default_args[0], default_path, sizeof(default_path)));
+    assert(strcmp(default_path, "/tmp/bin/opening_book.txt") == 0);
+}
+
 static void test_side_inference_and_deadlines(void) {
     GameState game = {0};
     game.use_startpos = true;
@@ -97,6 +142,8 @@ static void test_stop_request(void) {
 int main(void) {
     test_new_game_and_position_parsing();
     test_go_parsing();
+    test_opening_book();
+    test_own_book_option_and_cli();
     test_side_inference_and_deadlines();
     test_stop_request();
     puts("uci_server tests: ok");

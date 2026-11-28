@@ -1,5 +1,7 @@
 #include "negamax.h"
+#include "opening_book.h"
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -141,43 +143,6 @@ static void wait_for_search_done(EngineRuntime *rt) {
     }
 }
 
-static void start_search(EngineRuntime *rt, const SearchLimits *limits) {
-    wait_for_search_done(rt);
-
-    pthread_mutex_lock(&rt->mtx);
-    rt->limits = *limits;
-    rt->game.white_to_move = infer_white_to_move(&rt->game);
-    rt->deadline_ms = compute_deadline_ms(&rt->game, &rt->limits);
-    atomic_store_explicit(&rt->stop_flag, false, memory_order_release);
-    rt->bestmove_printed = false;
-    rt->search_active = true;
-    rt->timer_active = true;
-    pthread_mutex_unlock(&rt->mtx);
-
-    if (pthread_create(&rt->timer_thread, NULL, timer_thread_main, rt) == 0) {
-        rt->has_timer_thread = true;
-    } else {
-        pthread_mutex_lock(&rt->mtx);
-        rt->timer_active = false;
-        pthread_mutex_unlock(&rt->mtx);
-    }
-
-    if (pthread_create(&rt->search_thread, NULL, search_thread_main, rt) != 0) {
-        pthread_mutex_lock(&rt->mtx);
-        rt->search_active = false;
-        rt->timer_active = false;
-        pthread_cond_broadcast(&rt->cv);
-        pthread_mutex_unlock(&rt->mtx);
-        if (rt->has_timer_thread) {
-            pthread_join(rt->timer_thread, NULL);
-            rt->has_timer_thread = false;
-        }
-        printf("bestmove 0000\n");
-    } else {
-        rt->has_search_thread = true;
-    }
-}
-
 /* =========================================================================
  * UCI PARSING & MAIN LOOP
  * ========================================================================= */
@@ -254,9 +219,99 @@ static void parse_go(const char *line, SearchLimits *limits) {
     }
 }
 
-int main(void) {
+static bool parse_own_book_option(const char *command, bool *own_book) {
+    const char prefix[] = "setoption name OwnBook value ";
+    if (strncmp(command, prefix, sizeof(prefix) - 1) != 0) return false;
+
+    const char *value = command + sizeof(prefix) - 1;
+    while (isspace((unsigned char)*value)) value++;
+    size_t value_len = strlen(value);
+    while (value_len > 0 && isspace((unsigned char)value[value_len - 1])) {
+        value_len--;
+    }
+    if (value_len == 4 && strncmp(value, "true", value_len) == 0) {
+        *own_book = true;
+        return true;
+    }
+    if (value_len == 5 && strncmp(value, "false", value_len) == 0) {
+        *own_book = false;
+        return true;
+    }
+    printf("info string invalid value for OwnBook (expected true or false)\n");
+    return true;
+}
+
+static void start_search(
+    EngineRuntime *rt,
+    const SearchLimits *limits,
+    const OpeningBook *book,
+    bool own_book
+) {
+    wait_for_search_done(rt);
+
+    pthread_mutex_lock(&rt->mtx);
+    GameState game_copy = rt->game;
+    rt->game.white_to_move = infer_white_to_move(&rt->game);
+    game_copy.white_to_move = rt->game.white_to_move;
+    pthread_mutex_unlock(&rt->mtx);
+
+    char book_move[MAX_MOVE_LEN];
+    if (own_book && opening_book_find_move(book, &game_copy, book_move, sizeof(book_move))) {
+        printf("info string opening book\n");
+        printf("bestmove %s\n", book_move);
+        return;
+    }
+    printf("info string not in opening book\n");
+
+    pthread_mutex_lock(&rt->mtx);
+    rt->limits = *limits;
+    rt->deadline_ms = compute_deadline_ms(&rt->game, &rt->limits);
+    atomic_store_explicit(&rt->stop_flag, false, memory_order_release);
+    rt->bestmove_printed = false;
+    rt->search_active = true;
+    rt->timer_active = true;
+    pthread_mutex_unlock(&rt->mtx);
+
+    if (pthread_create(&rt->timer_thread, NULL, timer_thread_main, rt) == 0) {
+        rt->has_timer_thread = true;
+    } else {
+        pthread_mutex_lock(&rt->mtx);
+        rt->timer_active = false;
+        pthread_mutex_unlock(&rt->mtx);
+    }
+
+    if (pthread_create(&rt->search_thread, NULL, search_thread_main, rt) != 0) {
+        pthread_mutex_lock(&rt->mtx);
+        rt->search_active = false;
+        rt->timer_active = false;
+        pthread_cond_broadcast(&rt->cv);
+        pthread_mutex_unlock(&rt->mtx);
+        if (rt->has_timer_thread) {
+            pthread_join(rt->timer_thread, NULL);
+            rt->has_timer_thread = false;
+        }
+        printf("bestmove 0000\n");
+    } else {
+        rt->has_search_thread = true;
+    }
+}
+
+int main(int argc, char **argv) {
     setvbuf(stdout, NULL, _IONBF, 0);
     setvbuf(stdin, NULL, _IONBF, 0);
+
+    const char *opening_book_path;
+    if (!opening_book_parse_args(argc, argv, &opening_book_path)) return EXIT_FAILURE;
+    char default_book_path[MAX_CMD_LEN];
+    if (!opening_book_path) {
+        if (!opening_book_default_path(argv[0], default_book_path, sizeof(default_book_path))) {
+            fprintf(stderr, "error: cannot resolve executable path for default opening book\n");
+            return EXIT_FAILURE;
+        }
+        opening_book_path = default_book_path;
+    }
+    OpeningBook *opening_book = opening_book_load(opening_book_path);
+    if (!opening_book) return EXIT_FAILURE;
 
     EngineRuntime rt;
     memset(&rt, 0, sizeof(rt));
@@ -264,6 +319,7 @@ int main(void) {
     pthread_cond_init(&rt.cv, NULL);
     atomic_init(&rt.stop_flag, false);
     engine_new_game(&rt.game);
+    bool own_book = true;
 
     char line[MAX_CMD_LEN];
     while (fgets(line, sizeof(line), stdin) != NULL) {
@@ -274,11 +330,15 @@ int main(void) {
         if (*cmd == '\0') continue;
 
         if (strcmp(cmd, "uci") == 0) {
-            printf("id name CombinedCEngine 0.3\n");
-            printf("id author YourName\n");
+            printf("id name ChessC\n");
+            printf("id author varkenvarken\n");
+            printf("option name OwnBook type check default true\n");
             printf("uciok\n");
         } else if (strcmp(cmd, "isready") == 0) {
             printf("readyok\n");
+        } else if (strncmp(cmd, "setoption", 9) == 0 &&
+                   (cmd[9] == '\0' || cmd[9] == ' ' || cmd[9] == '\t')) {
+            (void)parse_own_book_option(cmd, &own_book);
         } else if (strcmp(cmd, "ucinewgame") == 0) {
             wait_for_search_done(&rt);
             pthread_mutex_lock(&rt.mtx);
@@ -296,7 +356,7 @@ int main(void) {
         } else if (strncmp(cmd, "go", 2) == 0 && (cmd[2] == '\0' || cmd[2] == ' ' || cmd[2] == '\t')) {
             SearchLimits limits;
             parse_go(cmd, &limits);
-            start_search(&rt, &limits);
+            start_search(&rt, &limits, opening_book, own_book);
         } else if (strcmp(cmd, "stop") == 0) {
             pthread_mutex_lock(&rt.mtx);
             if (rt.search_active) {
@@ -315,5 +375,6 @@ int main(void) {
 
     pthread_cond_destroy(&rt.cv);
     pthread_mutex_destroy(&rt.mtx);
+    opening_book_free(opening_book);
     return 0;
 }

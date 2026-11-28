@@ -4,25 +4,29 @@ CFLAGS ?= -O2 -std=c11 -Wall -Wextra -Wpedantic
 LDLIBS += -pthread
 
 TARGET := build/uci_server
-SOURCES := src/uci_server.c src/negamax.c
+SOURCES := src/uci_server.c src/negamax.c src/opening_book.c
 TEST_TARGETS := build/test_negamax build/test_uci_server
 BENCHMARK := build/benchmark
 
 .PHONY: all clean test benchmark
 
-all: $(TARGET)
+all: $(TARGET) build/opening_book.txt
 
-$(TARGET): $(SOURCES) include/chess_types.h include/negamax.h
+$(TARGET): $(SOURCES) include/chess_types.h include/negamax.h include/opening_book.h build/opening_book.txt
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $(SOURCES) $(LDLIBS)
+
+build/opening_book.txt: src/opening_book.txt
+	mkdir -p build
+	cp $< $@
 
 build/test_negamax: tests/test_negamax.c src/negamax.c include/chess_types.h include/negamax.h
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_negamax.c $(LDLIBS)
 
-build/test_uci_server: tests/test_uci_server.c src/uci_server.c include/chess_types.h include/negamax.h
+build/test_uci_server: tests/test_uci_server.c src/uci_server.c src/opening_book.c src/opening_book.txt include/chess_types.h include/negamax.h include/opening_book.h
 	mkdir -p build
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_uci_server.c $(LDLIBS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_uci_server.c src/opening_book.c $(LDLIBS)
 
 $(BENCHMARK): src/benchmark.c src/negamax.c include/chess_types.h include/negamax.h
 	mkdir -p build
@@ -39,4 +43,4 @@ DEPTH ?= 5
 POSITIONS ?= benchmark.positions
 
 clean:
-	rm -f $(TARGET) $(TEST_TARGETS) $(BENCHMARK)
+	rm -f $(TARGET) $(TEST_TARGETS) $(BENCHMARK) build/opening_book.txt

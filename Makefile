@@ -5,8 +5,9 @@ LDLIBS += -pthread
 
 TARGET := build/uci_server
 SOURCES := src/uci_server.c src/negamax.c
+TEST_TARGETS := build/test_negamax build/test_uci_server
 
-.PHONY: all clean
+.PHONY: all clean test
 
 all: $(TARGET)
 
@@ -14,5 +15,17 @@ $(TARGET): $(SOURCES) include/chess_types.h include/negamax.h
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $(SOURCES) $(LDLIBS)
 
+build/test_negamax: tests/test_negamax.c src/negamax.c include/chess_types.h include/negamax.h
+	mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_negamax.c $(LDLIBS)
+
+build/test_uci_server: tests/test_uci_server.c src/uci_server.c include/chess_types.h include/negamax.h
+	mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_uci_server.c $(LDLIBS)
+
+test: $(TEST_TARGETS)
+	./build/test_negamax
+	./build/test_uci_server
+
 clean:
-	rm -f $(TARGET)
+	rm -f $(TARGET) $(TEST_TARGETS)

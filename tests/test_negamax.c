@@ -1,0 +1,112 @@
+#include "../src/negamax.c"
+
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+static int contains_move(const Move *moves, int count, int from, int to, char promo) {
+    for (int i = 0; i < count; ++i) {
+        if (moves[i].from == from && moves[i].to == to && moves[i].promo == promo) return 1;
+    }
+    return 0;
+}
+
+static void test_fen_and_piece_conversion(void) {
+    Board board;
+    board_from_fen(&board, "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1");
+    assert(board.side_to_move == -1);
+    assert(board.sq[4] == 6);
+    assert(board.sq[12] == 1);
+    assert(board.sq[60] == -6);
+    assert(char_to_piece('Q') == 5);
+    assert(char_to_piece('n') == -2);
+    assert(char_to_piece('?') == 0);
+}
+
+static void test_move_generation(void) {
+    Board board;
+    Move moves[MAX_MOVES];
+    board_from_fen(&board, "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1");
+    int count = generate_pseudo_legal_moves(&board, moves);
+    assert(contains_move(moves, count, 12, 20, 0));
+    assert(contains_move(moves, count, 12, 28, 0));
+    assert(contains_move(moves, count, 4, 3, 0));
+
+    board_from_fen(&board, "4k3/P7/8/8/8/8/8/4K3 w - - 0 1");
+    count = generate_pseudo_legal_moves(&board, moves);
+    assert(contains_move(moves, count, 48, 56, 'q'));
+    assert(contains_move(moves, count, 48, 56, 'n'));
+}
+
+static void test_make_unmake_and_uci_moves(void) {
+    Board board;
+    board_from_fen(&board, "4k3/P7/8/8/8/8/8/4K3 w - - 0 1");
+    UndoInfo undo = make_move(&board, (Move){48, 56, 'q'});
+    assert(board.sq[56] == 5 && board.sq[48] == 0 && board.side_to_move == -1);
+    unmake_move(&board, undo);
+    assert(board.sq[48] == 1 && board.sq[56] == 0 && board.side_to_move == 1);
+
+    apply_uci_move_str(&board, "e2e4");
+    assert(board.sq[28] == 1 && board.sq[12] == 0 && board.side_to_move == -1);
+    apply_uci_move_str(&board, "bad");
+    assert(board.side_to_move == -1);
+}
+
+static void test_evaluation_and_attacks(void) {
+    Board board;
+    board_from_fen(&board, "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1");
+    assert(evaluate_stm(&board) == 100);
+    board.side_to_move = -1;
+    assert(evaluate_stm(&board) == -100);
+    assert(!is_king_attacked(&board, -1));
+
+    board_from_fen(&board, "4k3/8/8/8/8/8/4r3/4K3 w - - 0 1");
+    assert(is_king_attacked(&board, 1));
+}
+
+static void test_move_order_and_search_terminals(void) {
+    Board board;
+    board_from_fen(&board, "4k3/8/8/8/8/8/4p3/3RK3 w - - 0 1");
+    Move moves[2] = {{3, 11, 0}, {3, 59, 0}};
+    order_moves(&board, moves, 2, (Move){3, 59, 0});
+    assert(moves[0].from == 3 && moves[0].to == 59);
+
+    SearchContext ctx = {0};
+    board_from_fen(&board, "7k/6Q1/5K2/8/8/8/8/8 b - - 0 1");
+    assert(negamax(&board, 1, 0, -INF_SCORE, INF_SCORE, (Move){0}, NULL, &ctx) == -MATE_SCORE);
+    board_from_fen(&board, "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1");
+    ctx = (SearchContext){0};
+    assert(negamax(&board, 1, 0, -INF_SCORE, INF_SCORE, (Move){0}, NULL, &ctx) == 0);
+
+    atomic_bool stop;
+    atomic_init(&stop, true);
+    ctx = (SearchContext){0};
+    assert(negamax(&board, 1, 0, -INF_SCORE, INF_SCORE, (Move){0}, &stop, &ctx) == 0);
+    assert(ctx.aborted);
+}
+
+static void test_public_search(void) {
+    GameState game = {0};
+    game.use_startpos = true;
+    SearchLimits limits = {.depth = 1};
+    char bestmove[MAX_MOVE_LEN];
+    search_best_move(&game, &limits, NULL, bestmove, sizeof(bestmove));
+    assert(strlen(bestmove) >= 4 && strlen(bestmove) <= 5);
+
+    board_from_fen(&(Board){0}, "7k/6Q1/5K2/8/8/8/8/8 b - - 0 1");
+    game.use_startpos = false;
+    snprintf(game.start_fen, sizeof(game.start_fen), "%s", "7k/6Q1/5K2/8/8/8/8/8 b - - 0 1");
+    search_best_move(&game, &limits, NULL, bestmove, sizeof(bestmove));
+    assert(strcmp(bestmove, "0000") == 0);
+}
+
+int main(void) {
+    test_fen_and_piece_conversion();
+    test_move_generation();
+    test_make_unmake_and_uci_moves();
+    test_evaluation_and_attacks();
+    test_move_order_and_search_terminals();
+    test_public_search();
+    puts("negamax tests: ok");
+    return 0;
+}

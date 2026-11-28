@@ -2,6 +2,8 @@
 
 # ChessC
 
+[![Tests](https://github.com/varkenvarken/ChessC/actions/workflows/tests.yml/badge.svg)](https://github.com/varkenvarken/ChessC/actions/workflows/tests.yml)
+
 ChessC is a small UCI-compatible chess engine written in C. The UCI server
 handles protocol input and threaded search control, while the move generation
 and iterative-deepening negamax search are implemented separately.
@@ -19,6 +21,14 @@ executable:
 
 ```sh
 make clean
+```
+
+## Tests
+
+Run the test suite with:
+
+```sh
+make test
 ```
 
 ## Run

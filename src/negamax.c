@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 /* =========================================================================
  * BOARD / MOVE HELPERS (REPLACE STUB PARTS WITH FULL RULES & TT/EVAL)
@@ -256,6 +257,12 @@ static inline bool should_stop(const atomic_bool *stop_flag) {
     return stop_flag != NULL && atomic_load_explicit(stop_flag, memory_order_acquire);
 }
 
+static uint64_t monotonic_time_ns(void) {
+    struct timespec ts;
+    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) return 0;
+    return (uint64_t)ts.tv_sec * 1000000000ULL + (uint64_t)ts.tv_nsec;
+}
+
 static void order_moves(const Board *b, Move *moves, int count, Move pv_move) {
     int scores[MAX_MOVES];
     for (int i = 0; i < count; i++) {
@@ -421,13 +428,17 @@ static void search_root_iteration(
     *beta = b_val;
 }
 
-void search_best_move(
+void search_best_move_with_metrics(
     const GameState *game,
     const SearchLimits *limits,
     const atomic_bool *stop_flag,
     char *out_bestmove,
-    size_t out_size
+    size_t out_size,
+    uint64_t *out_nodes,
+    uint64_t *out_elapsed_ns,
+    bool report_info
 ) {
+    uint64_t start_ns = monotonic_time_ns();
     Board board;
     board_from_fen(&board, game->use_startpos ? START_FEN : game->start_fen);
     for (int i = 0; i < game->move_count; i++) {
@@ -486,10 +497,18 @@ void search_best_move(
         completed_best = iter_best;
         has_completed = true;
 
-        char mv_str[MAX_MOVE_LEN];
-        move_to_uci(completed_best, mv_str, sizeof(mv_str));
-        printf("info depth %d score cp %d nodes %llu pv %s\n",
-               d, iter_score, (unsigned long long)board.nodes, mv_str);
+        if (report_info) {
+            char mv_str[MAX_MOVE_LEN];
+            move_to_uci(completed_best, mv_str, sizeof(mv_str));
+            uint64_t now_ns = monotonic_time_ns();
+            uint64_t elapsed_ns = now_ns >= start_ns ? now_ns - start_ns : 0;
+            uint64_t elapsed_ms = elapsed_ns / 1000000ULL;
+            uint64_t nps = elapsed_ns == 0 ? 0 :
+                (uint64_t)(((long double)board.nodes * 1000000000.0L) / elapsed_ns);
+            printf("info depth %d score cp %d nodes %llu time %llu nps %llu pv %s\n",
+                   d, iter_score, (unsigned long long)board.nodes,
+                   (unsigned long long)elapsed_ms, (unsigned long long)nps, mv_str);
+        }
     }
 
     if (has_completed) {
@@ -497,5 +516,19 @@ void search_best_move(
     } else {
         snprintf(out_bestmove, out_size, "0000");
     }
+
+    uint64_t end_ns = monotonic_time_ns();
+    if (out_nodes) *out_nodes = board.nodes;
+    if (out_elapsed_ns) *out_elapsed_ns = end_ns >= start_ns ? end_ns - start_ns : 0;
 }
 
+void search_best_move(
+    const GameState *game,
+    const SearchLimits *limits,
+    const atomic_bool *stop_flag,
+    char *out_bestmove,
+    size_t out_size
+) {
+    search_best_move_with_metrics(game, limits, stop_flag, out_bestmove, out_size,
+                                  NULL, NULL, true);
+}

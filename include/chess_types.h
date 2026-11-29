@@ -49,11 +49,20 @@ typedef struct {
 } Move;
 
 typedef struct {
+    int score;
+    int king_squares[2];
+    int queen_counts[2];
+    int rook_counts[2];
+    int minor_counts[2];
+} EvalState;
+
+typedef struct {
     int sq[BOARD_SQUARES];
     int side_to_move;
     int castling_rights;
     int en_passant_square;
     uint64_t nodes;
+    EvalState eval;
 } Board;
 
 typedef struct {
@@ -63,6 +72,7 @@ typedef struct {
     int prev_stm;
     int prev_castling_rights;
     int prev_en_passant_square;
+    EvalState prev_eval;
     bool valid;
 } UndoInfo;
 

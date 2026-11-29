@@ -166,6 +166,39 @@ static void test_evaluation_and_attacks(void) {
     assert(is_king_attacked(&board, 1));
 }
 
+static void assert_eval_cache_consistent(const Board *board) {
+    Board rebuilt = *board;
+    initialize_eval_state(&rebuilt);
+    assert(memcmp(&board->eval, &rebuilt.eval, sizeof(board->eval)) == 0);
+    assert(evaluate_stm(board) == evaluate_stm(&rebuilt));
+}
+
+static void test_incremental_evaluation_updates(void) {
+    static const char *positions[] = {
+        "r3k2r/ppp2ppp/8/3pP3/8/8/PPP2PPP/R3K2R w KQkq d6 0 1",
+        "4k3/P6p/8/8/8/8/p6P/4K3 w - - 0 1",
+        "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1",
+        "4k3/8/8/8/8/8/8/4K3 w - - 0 1"
+    };
+
+    for (size_t position = 0;
+         position < sizeof(positions) / sizeof(positions[0]);
+         position++) {
+        Board board;
+        Move moves[MAX_MOVES];
+        board_from_fen(&board, positions[position]);
+        assert_eval_cache_consistent(&board);
+
+        int move_count = generate_pseudo_legal_moves(&board, moves);
+        for (int i = 0; i < move_count; i++) {
+            UndoInfo undo = make_move(&board, moves[i]);
+            assert_eval_cache_consistent(&board);
+            unmake_move(&board, undo);
+            assert_eval_cache_consistent(&board);
+        }
+    }
+}
+
 static void test_king_square_tracking(void) {
     Board board;
     board_from_fen(&board, "k2r4/8/8/8/8/8/8/R3K3 w - - 0 1");
@@ -240,6 +273,7 @@ int main(void) {
     test_castling_generation_and_undo();
     test_make_unmake_and_uci_moves();
     test_evaluation_and_attacks();
+    test_incremental_evaluation_updates();
     test_king_square_tracking();
     test_move_order_and_search_terminals();
     test_public_search();

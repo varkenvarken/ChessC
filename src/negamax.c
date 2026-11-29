@@ -33,6 +33,8 @@
  * ========================================================================= */
 
 static int square_from_uci(const char *uci_square);
+static void initialize_eval_state(Board *board);
+static void change_eval_piece(Board *board, int piece, int square, int delta);
 
 static int char_to_piece(char c) {
     int sign = (c >= 'A' && c <= 'Z') ? WHITE : BLACK;
@@ -99,6 +101,7 @@ static void board_from_fen(Board *board, const char *fen) {
     if (en_passant_field && strcmp(en_passant_field, "-") != 0) {
         board->en_passant_square = square_from_uci(en_passant_field);
     }
+    initialize_eval_state(board);
 }
 
 static int square_from_uci(const char *uci_square) {
@@ -480,6 +483,7 @@ static UndoInfo make_move(Board *board, Move move) {
         .prev_stm = moving_side,
         .prev_castling_rights = board->castling_rights,
         .prev_en_passant_square = board->en_passant_square,
+        .prev_eval = board->eval,
         .valid = true
     };
     int placed_piece = moving_piece;
@@ -505,6 +509,11 @@ static UndoInfo make_move(Board *board, Move move) {
         clear_rook_castling_right(&board->castling_rights, captured_square);
     }
 
+    change_eval_piece(board, moving_piece, move.from, -1);
+    if (undo.captured != EMPTY) {
+        change_eval_piece(board, undo.captured, captured_square, -1);
+    }
+
     board->en_passant_square = INVALID_SQUARE;
     if (moving_piece == moving_side * PAWN &&
         (move.to - move.from == 2 * BOARD_FILES ||
@@ -513,11 +522,22 @@ static UndoInfo make_move(Board *board, Move move) {
     }
 
     if (is_castling_move(move, moving_piece)) {
+        int home_rank = moving_side == WHITE ? 0 : BOARD_RANKS - 1;
+        int rook_from_file = move.to > move.from ? BOARD_FILES - 1 : 0;
+        int rook_to_file = move.to > move.from
+            ? CASTLING_KINGSIDE_ROOK_DESTINATION_FILE
+            : CASTLING_QUEENSIDE_ROOK_DESTINATION_FILE;
+        int rook_from = home_rank * BOARD_FILES + rook_from_file;
+        int rook_to = home_rank * BOARD_FILES + rook_to_file;
+        int rook_piece = board->sq[rook_from];
+        change_eval_piece(board, rook_piece, rook_from, -1);
+        change_eval_piece(board, rook_piece, rook_to, 1);
         move_castling_rook(board, move, moving_side, false);
     }
     board->sq[captured_square] = EMPTY;
     board->sq[move.to] = placed_piece;
     board->sq[move.from] = EMPTY;
+    change_eval_piece(board, placed_piece, move.to, 1);
     board->side_to_move = -board->side_to_move;
     return undo;
 }
@@ -541,6 +561,7 @@ static void unmake_move(Board *board, UndoInfo undo) {
     }
     board->castling_rights = undo.prev_castling_rights;
     board->en_passant_square = undo.prev_en_passant_square;
+    board->eval = undo.prev_eval;
 }
 
 static void apply_uci_move_str(Board *board, const char *uci) {
@@ -587,15 +608,8 @@ void print_board_ascii(const GameState *game) {
 }
 
 static int find_king_square(const Board *board, int side) {
-    int king_piece = KING * side;
-    int king_square = INVALID_SQUARE;
-    for (int square = 0; square < BOARD_SQUARES; square++) {
-        if (board->sq[square] == king_piece) {
-            king_square = square;
-            break;
-        }
-    }
-    return king_square;
+    int side_index = side == WHITE ? 0 : 1;
+    return board->eval.king_squares[side_index];
 }
 
 static bool is_king_attacked_at(
@@ -617,8 +631,8 @@ static int king_square_after_move(int king_square, int side, int moving_piece, M
     return moving_piece == side * KING ? move.to : king_square;
 }
 
-static int evaluate_stm(const Board *board) {
-    static const int8_t piece_square_tables[KING + 1][BOARD_SQUARES] = {
+static const int8_t (*piece_square_tables(void))[BOARD_SQUARES] {
+    static const int8_t tables[KING + 1][BOARD_SQUARES] = {
         [PAWN] = {
              0,  0,  0,  0,  0,  0,  0,  0,
             50, 50, 50, 50, 50, 50, 50, 50,
@@ -680,7 +694,10 @@ static int evaluate_stm(const Board *board) {
             20, 30, 10,  0,  0, 10, 30, 20
         }
     };
-    static const int8_t king_endgame_table[BOARD_SQUARES] = {
+    return tables;
+}
+
+static const int8_t king_endgame_table[BOARD_SQUARES] = {
         -50,-40,-30,-20,-20,-30,-40,-50,
         -30,-20,-10,  0,  0,-10,-20,-30,
         -30,-10, 20, 30, 30, 20,-10,-30,
@@ -689,53 +706,67 @@ static int evaluate_stm(const Board *board) {
         -30,-10, 20, 30, 30, 20,-10,-30,
         -30,-30,  0,  0,  0,  0,-30,-30,
         -50,-30,-30,-30,-30,-30,-30,-50
-    };
+};
 
-    int score = 0;
-    int king_squares[2] = {INVALID_SQUARE, INVALID_SQUARE};
-    int queen_counts[2] = {0, 0};
-    int rook_counts[2] = {0, 0};
-    int minor_counts[2] = {0, 0};
-    for (int square = 0; square < BOARD_SQUARES; square++) {
-        int piece = board->sq[square];
-        if (piece == EMPTY) continue;
-        int value = piece_value(piece);
-        int piece_side = piece > EMPTY ? WHITE : BLACK;
-        int side_index = piece_side == WHITE ? 0 : 1;
-        int sign = piece_side == board->side_to_move ? 1 : -1;
-        int piece_type = piece > EMPTY ? piece : -piece;
-        int table_square = piece_side == WHITE ? square ^ 56 : square;
-        score += sign * value;
+static void change_eval_piece(Board *board, int piece, int square, int delta) {
+    if (piece == EMPTY) return;
 
-        if (piece_type == KING) {
-            king_squares[side_index] = table_square;
-        } else {
-            score += sign * piece_square_tables[piece_type][table_square];
-        }
-        if (piece_type == QUEEN) queen_counts[side_index]++;
-        if (piece_type == ROOK) rook_counts[side_index]++;
-        if (piece_type == KNIGHT || piece_type == BISHOP) minor_counts[side_index]++;
+    int piece_side = piece > EMPTY ? WHITE : BLACK;
+    int side_index = piece_side == WHITE ? 0 : 1;
+    int sign = piece_side * delta;
+    int piece_type = piece > EMPTY ? piece : -piece;
+    int table_square = piece_side == WHITE ? square ^ 56 : square;
+    board->eval.score += sign * piece_value(piece);
+
+    if (piece_type == KING) {
+        board->eval.king_squares[side_index] =
+            delta > 0 ? square : INVALID_SQUARE;
+        return;
     }
 
-    bool endgame = queen_counts[0] == 0 && queen_counts[1] == 0;
+    board->eval.score +=
+        sign * piece_square_tables()[piece_type][table_square];
+    if (piece_type == QUEEN) board->eval.queen_counts[side_index] += delta;
+    if (piece_type == ROOK) board->eval.rook_counts[side_index] += delta;
+    if (piece_type == KNIGHT || piece_type == BISHOP) {
+        board->eval.minor_counts[side_index] += delta;
+    }
+}
+
+static void initialize_eval_state(Board *board) {
+    memset(&board->eval, 0, sizeof(board->eval));
+    board->eval.king_squares[0] = INVALID_SQUARE;
+    board->eval.king_squares[1] = INVALID_SQUARE;
+    for (int square = 0; square < BOARD_SQUARES; square++) {
+        change_eval_piece(board, board->sq[square], square, 1);
+    }
+}
+
+static int evaluate_stm(const Board *board) {
+    bool endgame = board->eval.queen_counts[0] == 0 &&
+                   board->eval.queen_counts[1] == 0;
     if (!endgame) {
         endgame = true;
         for (int side = 0; side < 2; side++) {
-            if (queen_counts[side] > 0 &&
-                (rook_counts[side] > 0 || minor_counts[side] > 1)) {
+            if (board->eval.queen_counts[side] > 0 &&
+                (board->eval.rook_counts[side] > 0 ||
+                 board->eval.minor_counts[side] > 1)) {
                 endgame = false;
                 break;
             }
         }
     }
 
+    int score = board->eval.score * board->side_to_move;
     for (int side = 0; side < 2; side++) {
-        if (king_squares[side] == INVALID_SQUARE) continue;
+        int king_square = board->eval.king_squares[side];
+        if (king_square == INVALID_SQUARE) continue;
         int piece_side = side == 0 ? WHITE : BLACK;
         int sign = piece_side == board->side_to_move ? 1 : -1;
+        int table_square = piece_side == WHITE ? king_square ^ 56 : king_square;
         int king_value = endgame
-            ? king_endgame_table[king_squares[side]]
-            : piece_square_tables[KING][king_squares[side]];
+            ? king_endgame_table[table_square]
+            : piece_square_tables()[KING][table_square];
         score += sign * king_value;
     }
     return score;

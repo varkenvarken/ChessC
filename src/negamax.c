@@ -586,8 +586,8 @@ void print_board_ascii(const GameState *game) {
     printf("    a   b   c   d   e   f   g   h\n");
 }
 
-static bool is_king_attacked(const Board *board, int side_defending) {
-    int king_piece = KING * side_defending;
+static int find_king_square(const Board *board, int side) {
+    int king_piece = KING * side;
     int king_square = INVALID_SQUARE;
     for (int square = 0; square < BOARD_SQUARES; square++) {
         if (board->sq[square] == king_piece) {
@@ -595,8 +595,26 @@ static bool is_king_attacked(const Board *board, int side_defending) {
             break;
         }
     }
+    return king_square;
+}
+
+static bool is_king_attacked_at(
+    const Board *board,
+    int side_defending,
+    int king_square
+) {
     return king_square == INVALID_SQUARE ||
            is_square_attacked(board, king_square, -side_defending);
+}
+
+static bool is_king_attacked(const Board *board, int side_defending) {
+    return is_king_attacked_at(
+        board, side_defending, find_king_square(board, side_defending)
+    );
+}
+
+static int king_square_after_move(int king_square, int side, int moving_piece, Move move) {
+    return moving_piece == side * KING ? move.to : king_square;
 }
 
 static int evaluate_stm(const Board *board) {
@@ -799,11 +817,16 @@ static int negamax(
 
     int legal_count = 0;
     int best_score = -INF_SCORE;
+    int moving_side = board->side_to_move;
+    int king_square = find_king_square(board, moving_side);
 
     for (int i = 0; i < pseudo_move_count; i++) {
-        int moving_side = board->side_to_move;
+        int moving_piece = board->sq[pseudo[i].from];
+        int next_king_square = king_square_after_move(
+            king_square, moving_side, moving_piece, pseudo[i]
+        );
         UndoInfo undo = make_move(board, pseudo[i]);
-        if (is_king_attacked(board, moving_side)) {
+        if (is_king_attacked_at(board, moving_side, next_king_square)) {
             unmake_move(board, undo);
             continue;
         }
@@ -860,6 +883,8 @@ static void search_root_iteration(
     bool have_best = false;
     int current_alpha = *alpha;
     int current_beta = *beta;
+    int moving_side = board->side_to_move;
+    int king_square = find_king_square(board, moving_side);
 
     for (int i = 0; i < pseudo_move_count; i++) {
         if (should_stop(stop_flag)) {
@@ -867,9 +892,12 @@ static void search_root_iteration(
             return;
         }
 
-        int moving_side = board->side_to_move;
+        int moving_piece = board->sq[pseudo[i].from];
+        int next_king_square = king_square_after_move(
+            king_square, moving_side, moving_piece, pseudo[i]
+        );
         UndoInfo undo = make_move(board, pseudo[i]);
-        if (is_king_attacked(board, moving_side)) {
+        if (is_king_attacked_at(board, moving_side, next_king_square)) {
             unmake_move(board, undo);
             continue;
         }
@@ -937,10 +965,17 @@ void search_best_move_with_metrics(
     {
         Move pseudo[MAX_MOVES];
         int pseudo_move_count = generate_pseudo_legal_moves(&board, pseudo);
+        int moving_side = board.side_to_move;
+        int king_square = find_king_square(&board, moving_side);
         for (int i = 0; i < pseudo_move_count; i++) {
-            int moving_side = board.side_to_move;
+            int moving_piece = board.sq[pseudo[i].from];
+            int next_king_square = king_square_after_move(
+                king_square, moving_side, moving_piece, pseudo[i]
+            );
             UndoInfo undo = make_move(&board, pseudo[i]);
-            bool illegal = is_king_attacked(&board, moving_side);
+            bool illegal = is_king_attacked_at(
+                &board, moving_side, next_king_square
+            );
             unmake_move(&board, undo);
             if (!illegal) {
                 fallback_move = pseudo[i];

@@ -166,6 +166,37 @@ static void test_evaluation_and_attacks(void) {
     assert(is_king_attacked(&board, 1));
 }
 
+static void test_king_square_tracking(void) {
+    Board board;
+    board_from_fen(&board, "k2r4/8/8/8/8/8/8/R3K3 w - - 0 1");
+    int king_square = find_king_square(&board, WHITE);
+    assert(king_square == 4);
+
+    Move rook_move = {0, 8, 0};
+    int moving_piece = board.sq[rook_move.from];
+    int next_king_square = king_square_after_move(
+        king_square, WHITE, moving_piece, rook_move
+    );
+    UndoInfo undo = make_move(&board, rook_move);
+    assert(!is_king_attacked_at(&board, WHITE, next_king_square));
+    assert(is_king_attacked_at(&board, WHITE, next_king_square) ==
+           is_king_attacked(&board, WHITE));
+    unmake_move(&board, undo);
+
+    Move king_move = {4, 3, 0};
+    moving_piece = board.sq[king_move.from];
+    next_king_square = king_square_after_move(
+        king_square, WHITE, moving_piece, king_move
+    );
+    undo = make_move(&board, king_move);
+    assert(is_king_attacked_at(&board, WHITE, next_king_square));
+    assert(is_king_attacked_at(&board, WHITE, next_king_square) ==
+           is_king_attacked(&board, WHITE));
+    unmake_move(&board, undo);
+
+    assert(is_king_attacked_at(&board, WHITE, INVALID_SQUARE));
+}
+
 static void test_move_order_and_search_terminals(void) {
     Board board;
     board_from_fen(&board, "4k3/8/8/8/8/8/4p3/3RK3 w - - 0 1");
@@ -209,6 +240,7 @@ int main(void) {
     test_castling_generation_and_undo();
     test_make_unmake_and_uci_moves();
     test_evaluation_and_attacks();
+    test_king_square_tracking();
     test_move_order_and_search_terminals();
     test_public_search();
     puts("negamax tests: ok");

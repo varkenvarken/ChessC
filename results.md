@@ -38,3 +38,11 @@ Rank Name                          Elo     +/-   Games   Score    Draw
    1 ChessC3                        30      13    2000   54.3%   31.0% 
    2 ChessC2                        23      13    2000   53.3%   29.9% 
    3 SF1550                        -53      15    2000   42.4%    8.7% 
+
+ChessC4 adds incremental evaluation and brings another mild increase in skill:
+
+Rank Name                          Elo     +/-   Games   Score    Draw 
+   1 ChessC4                        46      11    2000   56.5%   45.1% 
+   2 ChessC3                        20      11    2000   52.8%   46.0% 
+   3 SF1550                        -66      15    2000   40.6%   11.0% 
+

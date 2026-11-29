@@ -19,33 +19,13 @@ Rank Name                          Elo     +/-   Games   Score    Draw
    3 SF1550                        -26      54     150   46.3%    6.0% 
    4 SF1350                       -335      84     150   12.7%    4.0% 
 
-SPRT: llr 0 (0.0%), lbound -inf, ubound inf
+5 way tournament with the first version also in the mix
 
-Player: SF1350
-   "Draw by 3-fold repetition": 5
-   "Draw by fifty moves rule": 1
-   "Loss: Black mates": 65
-   "Loss: White mates": 63
-   "Win: Black mates": 9
-   "Win: White mates": 7
-Player: SF1550
-   "Draw by 3-fold repetition": 8
-   "Draw by fifty moves rule": 1
-   "Loss: Black mates": 37
-   "Loss: White mates": 39
-   "Win: Black mates": 31
-   "Win: White mates": 34
-Player: SF1750
-   "Draw by 3-fold repetition": 8
-   "Draw by fifty moves rule": 2
-   "Loss: Black mates": 14
-   "Loss: White mates": 10
-   "Win: Black mates": 60
-   "Win: White mates": 56
-Player: ChessC2
-   "Draw by 3-fold repetition": 19
-   "Loss: Black mates": 24
-   "Loss: White mates": 26
-   "Win: Black mates": 40
-   "Win: White mates": 41
+Rank Name                          Elo     +/-   Games   Score    Draw 
+   1 SF1750                        251      32     692   80.9%    3.5% 
+   2 ChessC2                       117      25     691   66.2%   17.8% 
+   3 SF1550                         10      25     692   51.4%    4.8% 
+   4 ChessC1                      -103      24     694   35.6%   19.0% 
+   5 SF1350                       -288      34     693   16.0%    4.0% 
 
+Interesting to see that ChessC1 still scores better than Stockfish at its lowest level with just looking at material advantage.

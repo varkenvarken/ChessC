@@ -600,13 +600,125 @@ static bool is_king_attacked(const Board *board, int side_defending) {
 }
 
 static int evaluate_stm(const Board *board) {
+    static const int8_t piece_square_tables[KING + 1][BOARD_SQUARES] = {
+        [PAWN] = {
+             0,  0,  0,  0,  0,  0,  0,  0,
+            50, 50, 50, 50, 50, 50, 50, 50,
+            10, 10, 20, 30, 30, 20, 10, 10,
+             5,  5, 10, 25, 25, 10,  5,  5,
+             0,  0,  0, 20, 20,  0,  0,  0,
+             5, -5,-10,  0,  0,-10, -5,  5,
+             5, 10, 10,-20,-20, 10, 10,  5,
+             0,  0,  0,  0,  0,  0,  0,  0
+        },
+        [KNIGHT] = {
+           -50,-40,-30,-30,-30,-30,-40,-50,
+           -40,-20,  0,  0,  0,  0,-20,-40,
+           -30,  0, 10, 15, 15, 10,  0,-30,
+           -30,  5, 15, 20, 20, 15,  5,-30,
+           -30,  0, 15, 20, 20, 15,  0,-30,
+           -30,  5, 10, 15, 15, 10,  5,-30,
+           -40,-20,  0,  5,  5,  0,-20,-40,
+           -50,-40,-30,-30,-30,-30,-40,-50
+        },
+        [BISHOP] = {
+           -20,-10,-10,-10,-10,-10,-10,-20,
+           -10,  0,  0,  0,  0,  0,  0,-10,
+           -10,  0,  5, 10, 10,  5,  0,-10,
+           -10,  5,  5, 10, 10,  5,  5,-10,
+           -10,  0, 10, 10, 10, 10,  0,-10,
+           -10, 10, 10, 10, 10, 10, 10,-10,
+           -10,  5,  0,  0,  0,  0,  5,-10,
+           -20,-10,-10,-10,-10,-10,-10,-20
+        },
+        [ROOK] = {
+             0,  0,  0,  0,  0,  0,  0,  0,
+             5, 10, 10, 10, 10, 10, 10,  5,
+            -5,  0,  0,  0,  0,  0,  0, -5,
+            -5,  0,  0,  0,  0,  0,  0, -5,
+            -5,  0,  0,  0,  0,  0,  0, -5,
+            -5,  0,  0,  0,  0,  0,  0, -5,
+            -5,  0,  0,  0,  0,  0,  0, -5,
+             0,  0,  0,  5,  5,  0,  0,  0
+        },
+        [QUEEN] = {
+           -20,-10,-10, -5, -5,-10,-10,-20,
+           -10,  0,  0,  0,  0,  0,  0,-10,
+           -10,  0,  5,  5,  5,  5,  0,-10,
+            -5,  0,  5,  5,  5,  5,  0, -5,
+             0,  0,  5,  5,  5,  5,  0, -5,
+           -10,  5,  5,  5,  5,  5,  0,-10,
+           -10,  0,  5,  0,  0,  0,  0,-10,
+           -20,-10,-10, -5, -5,-10,-10,-20
+        },
+        [KING] = {
+           -30,-40,-40,-50,-50,-40,-40,-30,
+           -30,-40,-40,-50,-50,-40,-40,-30,
+           -30,-40,-40,-50,-50,-40,-40,-30,
+           -30,-40,-40,-50,-50,-40,-40,-30,
+           -20,-30,-30,-40,-40,-30,-30,-20,
+           -10,-20,-20,-20,-20,-20,-20,-10,
+            20, 20,  0,  0,  0,  0, 20, 20,
+            20, 30, 10,  0,  0, 10, 30, 20
+        }
+    };
+    static const int8_t king_endgame_table[BOARD_SQUARES] = {
+        -50,-40,-30,-20,-20,-30,-40,-50,
+        -30,-20,-10,  0,  0,-10,-20,-30,
+        -30,-10, 20, 30, 30, 20,-10,-30,
+        -30,-10, 30, 40, 40, 30,-10,-30,
+        -30,-10, 30, 40, 40, 30,-10,-30,
+        -30,-10, 20, 30, 30, 20,-10,-30,
+        -30,-30,  0,  0,  0,  0,-30,-30,
+        -50,-30,-30,-30,-30,-30,-30,-50
+    };
+
     int score = 0;
+    int king_squares[2] = {INVALID_SQUARE, INVALID_SQUARE};
+    int queen_counts[2] = {0, 0};
+    int rook_counts[2] = {0, 0};
+    int minor_counts[2] = {0, 0};
     for (int square = 0; square < BOARD_SQUARES; square++) {
         int piece = board->sq[square];
         if (piece == EMPTY) continue;
         int value = piece_value(piece);
         int piece_side = piece > EMPTY ? WHITE : BLACK;
-        score += piece_side == board->side_to_move ? value : -value;
+        int side_index = piece_side == WHITE ? 0 : 1;
+        int sign = piece_side == board->side_to_move ? 1 : -1;
+        int piece_type = piece > EMPTY ? piece : -piece;
+        int table_square = piece_side == WHITE ? square ^ 56 : square;
+        score += sign * value;
+
+        if (piece_type == KING) {
+            king_squares[side_index] = table_square;
+        } else {
+            score += sign * piece_square_tables[piece_type][table_square];
+        }
+        if (piece_type == QUEEN) queen_counts[side_index]++;
+        if (piece_type == ROOK) rook_counts[side_index]++;
+        if (piece_type == KNIGHT || piece_type == BISHOP) minor_counts[side_index]++;
+    }
+
+    bool endgame = queen_counts[0] == 0 && queen_counts[1] == 0;
+    if (!endgame) {
+        endgame = true;
+        for (int side = 0; side < 2; side++) {
+            if (queen_counts[side] > 0 &&
+                (rook_counts[side] > 0 || minor_counts[side] > 1)) {
+                endgame = false;
+                break;
+            }
+        }
+    }
+
+    for (int side = 0; side < 2; side++) {
+        if (king_squares[side] == INVALID_SQUARE) continue;
+        int piece_side = side == 0 ? WHITE : BLACK;
+        int sign = piece_side == board->side_to_move ? 1 : -1;
+        int king_value = endgame
+            ? king_endgame_table[king_squares[side]]
+            : piece_square_tables[KING][king_squares[side]];
+        score += sign * king_value;
     }
     return score;
 }

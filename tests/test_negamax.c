@@ -44,10 +44,18 @@ static void assert_board_representation_consistent(const Board *board) {
     }
 
     for (int side = 0; side < 2; side++) {
-        if (!board->attacked_valid[side]) continue;
         Board rebuilt = *board;
         calculate_attacks(&rebuilt, side);
-        assert(board->attacked[side] == rebuilt.attacked[side]);
+        if (board->attacked_valid[side]) {
+            assert(board->attacked[side] == rebuilt.attacked[side]);
+        }
+        int attacking_side = side == 0 ? WHITE : BLACK;
+        for (int square = 0; square < BOARD_SQUARES; square++) {
+            bool expected = (rebuilt.attacked[side] &
+                             (UINT64_C(1) << square)) != 0;
+            assert(is_square_attacked_direct(
+                board, square, attacking_side) == expected);
+        }
     }
 }
 
@@ -92,6 +100,14 @@ static void test_perft(void) {
     Board board;
     board_from_fen(&board, START_FEN);
     assert(legal_perft(&board, 3) == 8902);
+
+    board_from_fen(
+        &board,
+        "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -"
+    );
+    assert(legal_perft(&board, 1) == 48);
+    assert(legal_perft(&board, 2) == 2039);
+    assert(legal_perft(&board, 3) == 97862);
 }
 
 static void test_move_generation(void) {
@@ -242,6 +258,25 @@ static void assert_eval_cache_consistent(const Board *board) {
     assert(evaluate_stm(board) == evaluate_stm(&rebuilt));
 }
 
+static void test_endgame_phase_cache(void) {
+    Board board;
+    board_from_fen(&board, START_FEN);
+    assert(!board.eval.endgame);
+    UndoInfo quiet_move = make_move(&board, (Move){12, 28, 0});
+    assert(!board.eval.endgame);
+    unmake_move(&board, quiet_move);
+    assert(!board.eval.endgame);
+
+    board_from_fen(&board, "4k3/P7/8/8/8/8/8/KN2Q3 w - - 0 1");
+    assert(board.eval.endgame);
+    UndoInfo promotion = make_move(&board, (Move){48, 56, 'n'});
+    assert(!board.eval.endgame);
+    assert_eval_cache_consistent(&board);
+    unmake_move(&board, promotion);
+    assert(board.eval.endgame);
+    assert_eval_cache_consistent(&board);
+}
+
 static void test_incremental_evaluation_updates(void) {
     static const char *positions[] = {
         "r3k2r/ppp2ppp/8/3pP3/8/8/PPP2PPP/R3K2R w KQkq d6 0 1",
@@ -343,6 +378,7 @@ int main(void) {
     test_castling_generation_and_undo();
     test_make_unmake_and_uci_moves();
     test_evaluation_and_attacks();
+    test_endgame_phase_cache();
     test_incremental_evaluation_updates();
     test_king_square_tracking();
     test_move_order_and_search_terminals();

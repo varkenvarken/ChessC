@@ -54,6 +54,7 @@ typedef struct {
     int queen_counts[2];
     int rook_counts[2];
     int minor_counts[2];
+    bool endgame;
 } EvalState;
 
 typedef struct {

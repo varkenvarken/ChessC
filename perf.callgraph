@@ -1,0 +1,945 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 62K of event 'cpu/cycles/P'
+# Event count (approx.): 321572461391
+#
+# Children      Self  Symbol                               IPC   [IPC Coverage]
+# ........  ........  ...................................  ....................
+#
+   100.00%     0.00%  [.] negamax (inlined)                -      -            
+            |          
+             --100.00%--negamax (inlined)
+                       |          
+                        --99.97%--negamax (inlined)
+                                  |          
+                                   --99.86%--negamax (inlined)
+                                             |          
+                                              --98.95%--negamax (inlined)
+                                                        |          
+                                                        |--94.83%--negamax (inlined)
+                                                        |          |          
+                                                        |          |--74.80%--negamax (inlined)
+                                                        |          |          |          
+                                                        |          |          |--28.94%--is_king_attacked_at
+                                                        |          |          |          |          
+                                                        |          |          |           --28.28%--is_square_attacked (inlined)
+                                                        |          |          |                     |          
+                                                        |          |          |                      --28.15%--calculate_attacks
+                                                        |          |          |                                |          
+                                                        |          |          |                                 --3.21%--mark_attack (inlined)
+                                                        |          |          |                                           |          
+                                                        |          |          |                                            --2.54%--mark_attack (inlined)
+                                                        |          |          |          
+                                                        |          |          |--16.64%--make_move
+                                                        |          |          |          |          
+                                                        |          |          |           --2.45%--move_piece (inlined)
+                                                        |          |          |                     |          
+                                                        |          |          |                      --2.22%--set_piece
+                                                        |          |          |                                |          
+                                                        |          |          |                                 --1.02%--add_piece_square (inlined)
+                                                        |          |          |          
+                                                        |          |          |--10.99%--generate_pseudo_legal_moves
+                                                        |          |          |          |          
+                                                        |          |          |          |--2.92%--add_castling_move
+                                                        |          |          |          |          |          
+                                                        |          |          |          |           --2.54%--is_square_attacked (inlined)
+                                                        |          |          |          |                     |          
+                                                        |          |          |          |                      --2.48%--calculate_attacks
+                                                        |          |          |          |          
+                                                        |          |          |           --1.07%--square_is_occupied (inlined)
+                                                        |          |          |          
+                                                        |          |          |--7.19%--unmake_move (inlined)
+                                                        |          |          |          |          
+                                                        |          |          |           --4.47%--set_piece
+                                                        |          |          |                     |          
+                                                        |          |          |                     |--2.00%--add_piece_square (inlined)
+                                                        |          |          |                     |          
+                                                        |          |          |                      --1.72%--remove_piece_square (inlined)
+                                                        |          |          |          
+                                                        |          |           --7.10%--order_moves (inlined)
+                                                        |          |          
+                                                        |          |--9.00%--is_king_attacked_at
+                                                        |          |          |          
+                                                        |          |           --8.89%--is_square_attacked (inlined)
+                                                        |          |                     |          
+                                                        |          |                      --8.89%--calculate_attacks
+                                                        |          |          
+                                                        |          |--4.70%--make_move
+                                                        |          |          
+                                                        |          |--2.26%--generate_pseudo_legal_moves
+                                                        |          |          
+                                                        |          |--1.80%--unmake_move (inlined)
+                                                        |          |          |          
+                                                        |          |           --1.04%--set_piece
+                                                        |          |          
+                                                        |           --1.45%--order_moves (inlined)
+                                                        |          
+                                                         --1.56%--is_king_attacked_at
+                                                                   |          
+                                                                    --1.48%--is_square_attacked (inlined)
+                                                                              |          
+                                                                               --1.47%--calculate_attacks
+
+   100.00%     0.00%  [.] __libc_start_main@@GLIBC_2.34    -      -            
+            |
+            ---call_init (inlined)
+               __libc_start_call_main
+               main
+               search_best_move_with_metrics
+               search_root_iteration (inlined)
+               negamax (inlined)
+               negamax (inlined)
+               |          
+                --99.97%--negamax (inlined)
+                          |          
+                           --99.86%--negamax (inlined)
+                                     |          
+                                      --98.95%--negamax (inlined)
+                                                |          
+                                                |--94.83%--negamax (inlined)
+                                                |          |          
+                                                |          |--74.80%--negamax (inlined)
+                                                |          |          |          
+                                                |          |          |--28.94%--is_king_attacked_at
+                                                |          |          |          |          
+                                                |          |          |           --28.28%--is_square_attacked (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --28.15%--calculate_attacks
+                                                |          |          |                                |          
+                                                |          |          |                                 --3.21%--mark_attack (inlined)
+                                                |          |          |                                           |          
+                                                |          |          |                                            --2.54%--mark_attack (inlined)
+                                                |          |          |          
+                                                |          |          |--16.64%--make_move
+                                                |          |          |          |          
+                                                |          |          |           --2.45%--move_piece (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --2.22%--set_piece
+                                                |          |          |                                |          
+                                                |          |          |                                 --1.02%--add_piece_square (inlined)
+                                                |          |          |          
+                                                |          |          |--10.99%--generate_pseudo_legal_moves
+                                                |          |          |          |          
+                                                |          |          |          |--2.92%--add_castling_move
+                                                |          |          |          |          |          
+                                                |          |          |          |           --2.54%--is_square_attacked (inlined)
+                                                |          |          |          |                     |          
+                                                |          |          |          |                      --2.48%--calculate_attacks
+                                                |          |          |          |          
+                                                |          |          |           --1.07%--square_is_occupied (inlined)
+                                                |          |          |          
+                                                |          |          |--7.19%--unmake_move (inlined)
+                                                |          |          |          |          
+                                                |          |          |           --4.47%--set_piece
+                                                |          |          |                     |          
+                                                |          |          |                     |--2.00%--add_piece_square (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --1.72%--remove_piece_square (inlined)
+                                                |          |          |          
+                                                |          |           --7.10%--order_moves (inlined)
+                                                |          |          
+                                                |          |--9.00%--is_king_attacked_at
+                                                |          |          |          
+                                                |          |           --8.89%--is_square_attacked (inlined)
+                                                |          |                     |          
+                                                |          |                      --8.89%--calculate_attacks
+                                                |          |          
+                                                |          |--4.70%--make_move
+                                                |          |          
+                                                |          |--2.26%--generate_pseudo_legal_moves
+                                                |          |          
+                                                |          |--1.80%--unmake_move (inlined)
+                                                |          |          |          
+                                                |          |           --1.04%--set_piece
+                                                |          |          
+                                                |           --1.45%--order_moves (inlined)
+                                                |          
+                                                 --1.56%--is_king_attacked_at
+                                                           |          
+                                                            --1.48%--is_square_attacked (inlined)
+                                                                      |          
+                                                                       --1.47%--calculate_attacks
+
+   100.00%     0.00%  [.] call_init (inlined)              -      -            
+            |
+            ---__libc_start_call_main
+               main
+               search_best_move_with_metrics
+               search_root_iteration (inlined)
+               negamax (inlined)
+               negamax (inlined)
+               |          
+                --99.97%--negamax (inlined)
+                          |          
+                           --99.86%--negamax (inlined)
+                                     |          
+                                      --98.95%--negamax (inlined)
+                                                |          
+                                                |--94.83%--negamax (inlined)
+                                                |          |          
+                                                |          |--74.80%--negamax (inlined)
+                                                |          |          |          
+                                                |          |          |--28.94%--is_king_attacked_at
+                                                |          |          |          |          
+                                                |          |          |           --28.28%--is_square_attacked (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --28.15%--calculate_attacks
+                                                |          |          |                                |          
+                                                |          |          |                                 --3.21%--mark_attack (inlined)
+                                                |          |          |                                           |          
+                                                |          |          |                                            --2.54%--mark_attack (inlined)
+                                                |          |          |          
+                                                |          |          |--16.64%--make_move
+                                                |          |          |          |          
+                                                |          |          |           --2.45%--move_piece (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --2.22%--set_piece
+                                                |          |          |                                |          
+                                                |          |          |                                 --1.02%--add_piece_square (inlined)
+                                                |          |          |          
+                                                |          |          |--10.99%--generate_pseudo_legal_moves
+                                                |          |          |          |          
+                                                |          |          |          |--2.92%--add_castling_move
+                                                |          |          |          |          |          
+                                                |          |          |          |           --2.54%--is_square_attacked (inlined)
+                                                |          |          |          |                     |          
+                                                |          |          |          |                      --2.48%--calculate_attacks
+                                                |          |          |          |          
+                                                |          |          |           --1.07%--square_is_occupied (inlined)
+                                                |          |          |          
+                                                |          |          |--7.19%--unmake_move (inlined)
+                                                |          |          |          |          
+                                                |          |          |           --4.47%--set_piece
+                                                |          |          |                     |          
+                                                |          |          |                     |--2.00%--add_piece_square (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --1.72%--remove_piece_square (inlined)
+                                                |          |          |          
+                                                |          |           --7.10%--order_moves (inlined)
+                                                |          |          
+                                                |          |--9.00%--is_king_attacked_at
+                                                |          |          |          
+                                                |          |           --8.89%--is_square_attacked (inlined)
+                                                |          |                     |          
+                                                |          |                      --8.89%--calculate_attacks
+                                                |          |          
+                                                |          |--4.70%--make_move
+                                                |          |          
+                                                |          |--2.26%--generate_pseudo_legal_moves
+                                                |          |          
+                                                |          |--1.80%--unmake_move (inlined)
+                                                |          |          |          
+                                                |          |           --1.04%--set_piece
+                                                |          |          
+                                                |           --1.45%--order_moves (inlined)
+                                                |          
+                                                 --1.56%--is_king_attacked_at
+                                                           |          
+                                                            --1.48%--is_square_attacked (inlined)
+                                                                      |          
+                                                                       --1.47%--calculate_attacks
+
+   100.00%     0.00%  [.] __libc_start_call_main           -      -            
+            |
+            ---main
+               search_best_move_with_metrics
+               search_root_iteration (inlined)
+               negamax (inlined)
+               negamax (inlined)
+               |          
+                --99.97%--negamax (inlined)
+                          |          
+                           --99.86%--negamax (inlined)
+                                     |          
+                                      --98.95%--negamax (inlined)
+                                                |          
+                                                |--94.83%--negamax (inlined)
+                                                |          |          
+                                                |          |--74.80%--negamax (inlined)
+                                                |          |          |          
+                                                |          |          |--28.94%--is_king_attacked_at
+                                                |          |          |          |          
+                                                |          |          |           --28.28%--is_square_attacked (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --28.15%--calculate_attacks
+                                                |          |          |                                |          
+                                                |          |          |                                 --3.21%--mark_attack (inlined)
+                                                |          |          |                                           |          
+                                                |          |          |                                            --2.54%--mark_attack (inlined)
+                                                |          |          |          
+                                                |          |          |--16.64%--make_move
+                                                |          |          |          |          
+                                                |          |          |           --2.45%--move_piece (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --2.22%--set_piece
+                                                |          |          |                                |          
+                                                |          |          |                                 --1.02%--add_piece_square (inlined)
+                                                |          |          |          
+                                                |          |          |--10.99%--generate_pseudo_legal_moves
+                                                |          |          |          |          
+                                                |          |          |          |--2.92%--add_castling_move
+                                                |          |          |          |          |          
+                                                |          |          |          |           --2.54%--is_square_attacked (inlined)
+                                                |          |          |          |                     |          
+                                                |          |          |          |                      --2.48%--calculate_attacks
+                                                |          |          |          |          
+                                                |          |          |           --1.07%--square_is_occupied (inlined)
+                                                |          |          |          
+                                                |          |          |--7.19%--unmake_move (inlined)
+                                                |          |          |          |          
+                                                |          |          |           --4.47%--set_piece
+                                                |          |          |                     |          
+                                                |          |          |                     |--2.00%--add_piece_square (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --1.72%--remove_piece_square (inlined)
+                                                |          |          |          
+                                                |          |           --7.10%--order_moves (inlined)
+                                                |          |          
+                                                |          |--9.00%--is_king_attacked_at
+                                                |          |          |          
+                                                |          |           --8.89%--is_square_attacked (inlined)
+                                                |          |                     |          
+                                                |          |                      --8.89%--calculate_attacks
+                                                |          |          
+                                                |          |--4.70%--make_move
+                                                |          |          
+                                                |          |--2.26%--generate_pseudo_legal_moves
+                                                |          |          
+                                                |          |--1.80%--unmake_move (inlined)
+                                                |          |          |          
+                                                |          |           --1.04%--set_piece
+                                                |          |          
+                                                |           --1.45%--order_moves (inlined)
+                                                |          
+                                                 --1.56%--is_king_attacked_at
+                                                           |          
+                                                            --1.48%--is_square_attacked (inlined)
+                                                                      |          
+                                                                       --1.47%--calculate_attacks
+
+   100.00%     0.00%  [.] search_root_iteration (inlined)  -      -            
+            |
+            ---negamax (inlined)
+               negamax (inlined)
+               |          
+                --99.97%--negamax (inlined)
+                          |          
+                           --99.86%--negamax (inlined)
+                                     |          
+                                      --98.95%--negamax (inlined)
+                                                |          
+                                                |--94.83%--negamax (inlined)
+                                                |          |          
+                                                |          |--74.80%--negamax (inlined)
+                                                |          |          |          
+                                                |          |          |--28.94%--is_king_attacked_at
+                                                |          |          |          |          
+                                                |          |          |           --28.28%--is_square_attacked (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --28.15%--calculate_attacks
+                                                |          |          |                                |          
+                                                |          |          |                                 --3.21%--mark_attack (inlined)
+                                                |          |          |                                           |          
+                                                |          |          |                                            --2.54%--mark_attack (inlined)
+                                                |          |          |          
+                                                |          |          |--16.64%--make_move
+                                                |          |          |          |          
+                                                |          |          |           --2.45%--move_piece (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --2.22%--set_piece
+                                                |          |          |                                |          
+                                                |          |          |                                 --1.02%--add_piece_square (inlined)
+                                                |          |          |          
+                                                |          |          |--10.99%--generate_pseudo_legal_moves
+                                                |          |          |          |          
+                                                |          |          |          |--2.92%--add_castling_move
+                                                |          |          |          |          |          
+                                                |          |          |          |           --2.54%--is_square_attacked (inlined)
+                                                |          |          |          |                     |          
+                                                |          |          |          |                      --2.48%--calculate_attacks
+                                                |          |          |          |          
+                                                |          |          |           --1.07%--square_is_occupied (inlined)
+                                                |          |          |          
+                                                |          |          |--7.19%--unmake_move (inlined)
+                                                |          |          |          |          
+                                                |          |          |           --4.47%--set_piece
+                                                |          |          |                     |          
+                                                |          |          |                     |--2.00%--add_piece_square (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --1.72%--remove_piece_square (inlined)
+                                                |          |          |          
+                                                |          |           --7.10%--order_moves (inlined)
+                                                |          |          
+                                                |          |--9.00%--is_king_attacked_at
+                                                |          |          |          
+                                                |          |           --8.89%--is_square_attacked (inlined)
+                                                |          |                     |          
+                                                |          |                      --8.89%--calculate_attacks
+                                                |          |          
+                                                |          |--4.70%--make_move
+                                                |          |          
+                                                |          |--2.26%--generate_pseudo_legal_moves
+                                                |          |          
+                                                |          |--1.80%--unmake_move (inlined)
+                                                |          |          |          
+                                                |          |           --1.04%--set_piece
+                                                |          |          
+                                                |           --1.45%--order_moves (inlined)
+                                                |          
+                                                 --1.56%--is_king_attacked_at
+                                                           |          
+                                                            --1.48%--is_square_attacked (inlined)
+                                                                      |          
+                                                                       --1.47%--calculate_attacks
+
+    99.99%     0.00%  [.] _start                           -      -            
+            |
+            ---__libc_start_main@@GLIBC_2.34
+               call_init (inlined)
+               __libc_start_call_main
+               main
+               search_best_move_with_metrics
+               search_root_iteration (inlined)
+               negamax (inlined)
+               negamax (inlined)
+               |          
+                --99.97%--negamax (inlined)
+                          |          
+                           --99.86%--negamax (inlined)
+                                     |          
+                                      --98.95%--negamax (inlined)
+                                                |          
+                                                |--94.83%--negamax (inlined)
+                                                |          |          
+                                                |          |--74.80%--negamax (inlined)
+                                                |          |          |          
+                                                |          |          |--28.94%--is_king_attacked_at
+                                                |          |          |          |          
+                                                |          |          |           --28.28%--is_square_attacked (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --28.15%--calculate_attacks
+                                                |          |          |                                |          
+                                                |          |          |                                 --3.21%--mark_attack (inlined)
+                                                |          |          |                                           |          
+                                                |          |          |                                            --2.54%--mark_attack (inlined)
+                                                |          |          |          
+                                                |          |          |--16.64%--make_move
+                                                |          |          |          |          
+                                                |          |          |           --2.45%--move_piece (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --2.22%--set_piece
+                                                |          |          |                                |          
+                                                |          |          |                                 --1.02%--add_piece_square (inlined)
+                                                |          |          |          
+                                                |          |          |--10.99%--generate_pseudo_legal_moves
+                                                |          |          |          |          
+                                                |          |          |          |--2.92%--add_castling_move
+                                                |          |          |          |          |          
+                                                |          |          |          |           --2.54%--is_square_attacked (inlined)
+                                                |          |          |          |                     |          
+                                                |          |          |          |                      --2.48%--calculate_attacks
+                                                |          |          |          |          
+                                                |          |          |           --1.07%--square_is_occupied (inlined)
+                                                |          |          |          
+                                                |          |          |--7.19%--unmake_move (inlined)
+                                                |          |          |          |          
+                                                |          |          |           --4.47%--set_piece
+                                                |          |          |                     |          
+                                                |          |          |                     |--2.00%--add_piece_square (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --1.72%--remove_piece_square (inlined)
+                                                |          |          |          
+                                                |          |           --7.10%--order_moves (inlined)
+                                                |          |          
+                                                |          |--9.00%--is_king_attacked_at
+                                                |          |          |          
+                                                |          |           --8.89%--is_square_attacked (inlined)
+                                                |          |                     |          
+                                                |          |                      --8.89%--calculate_attacks
+                                                |          |          
+                                                |          |--4.70%--make_move
+                                                |          |          
+                                                |          |--2.26%--generate_pseudo_legal_moves
+                                                |          |          
+                                                |          |--1.80%--unmake_move (inlined)
+                                                |          |          |          
+                                                |          |           --1.04%--set_piece
+                                                |          |          
+                                                |           --1.45%--order_moves (inlined)
+                                                |          
+                                                 --1.56%--is_king_attacked_at
+                                                           |          
+                                                            --1.48%--is_square_attacked (inlined)
+                                                                      |          
+                                                                       --1.47%--calculate_attacks
+
+    99.99%     0.00%  [.] main                             -      -            
+            |
+            ---search_best_move_with_metrics
+               search_root_iteration (inlined)
+               negamax (inlined)
+               negamax (inlined)
+               |          
+                --99.97%--negamax (inlined)
+                          |          
+                           --99.86%--negamax (inlined)
+                                     |          
+                                      --98.95%--negamax (inlined)
+                                                |          
+                                                |--94.83%--negamax (inlined)
+                                                |          |          
+                                                |          |--74.80%--negamax (inlined)
+                                                |          |          |          
+                                                |          |          |--28.94%--is_king_attacked_at
+                                                |          |          |          |          
+                                                |          |          |           --28.28%--is_square_attacked (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --28.15%--calculate_attacks
+                                                |          |          |                                |          
+                                                |          |          |                                 --3.21%--mark_attack (inlined)
+                                                |          |          |                                           |          
+                                                |          |          |                                            --2.54%--mark_attack (inlined)
+                                                |          |          |          
+                                                |          |          |--16.64%--make_move
+                                                |          |          |          |          
+                                                |          |          |           --2.45%--move_piece (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --2.22%--set_piece
+                                                |          |          |                                |          
+                                                |          |          |                                 --1.02%--add_piece_square (inlined)
+                                                |          |          |          
+                                                |          |          |--10.99%--generate_pseudo_legal_moves
+                                                |          |          |          |          
+                                                |          |          |          |--2.92%--add_castling_move
+                                                |          |          |          |          |          
+                                                |          |          |          |           --2.54%--is_square_attacked (inlined)
+                                                |          |          |          |                     |          
+                                                |          |          |          |                      --2.48%--calculate_attacks
+                                                |          |          |          |          
+                                                |          |          |           --1.07%--square_is_occupied (inlined)
+                                                |          |          |          
+                                                |          |          |--7.19%--unmake_move (inlined)
+                                                |          |          |          |          
+                                                |          |          |           --4.47%--set_piece
+                                                |          |          |                     |          
+                                                |          |          |                     |--2.00%--add_piece_square (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --1.72%--remove_piece_square (inlined)
+                                                |          |          |          
+                                                |          |           --7.10%--order_moves (inlined)
+                                                |          |          
+                                                |          |--9.00%--is_king_attacked_at
+                                                |          |          |          
+                                                |          |           --8.89%--is_square_attacked (inlined)
+                                                |          |                     |          
+                                                |          |                      --8.89%--calculate_attacks
+                                                |          |          
+                                                |          |--4.70%--make_move
+                                                |          |          
+                                                |          |--2.26%--generate_pseudo_legal_moves
+                                                |          |          
+                                                |          |--1.80%--unmake_move (inlined)
+                                                |          |          |          
+                                                |          |           --1.04%--set_piece
+                                                |          |          
+                                                |           --1.45%--order_moves (inlined)
+                                                |          
+                                                 --1.56%--is_king_attacked_at
+                                                           |          
+                                                            --1.48%--is_square_attacked (inlined)
+                                                                      |          
+                                                                       --1.47%--calculate_attacks
+
+    99.94%     0.00%  [.] search_best_move_with_metrics    -      -            
+            |
+            ---search_root_iteration (inlined)
+               negamax (inlined)
+               negamax (inlined)
+               |          
+                --99.92%--negamax (inlined)
+                          |          
+                           --99.80%--negamax (inlined)
+                                     |          
+                                      --98.94%--negamax (inlined)
+                                                |          
+                                                |--94.83%--negamax (inlined)
+                                                |          |          
+                                                |          |--74.80%--negamax (inlined)
+                                                |          |          |          
+                                                |          |          |--28.94%--is_king_attacked_at
+                                                |          |          |          |          
+                                                |          |          |           --28.28%--is_square_attacked (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --28.15%--calculate_attacks
+                                                |          |          |                                |          
+                                                |          |          |                                 --3.21%--mark_attack (inlined)
+                                                |          |          |                                           |          
+                                                |          |          |                                            --2.54%--mark_attack (inlined)
+                                                |          |          |          
+                                                |          |          |--16.64%--make_move
+                                                |          |          |          |          
+                                                |          |          |           --2.45%--move_piece (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --2.22%--set_piece
+                                                |          |          |                                |          
+                                                |          |          |                                 --1.02%--add_piece_square (inlined)
+                                                |          |          |          
+                                                |          |          |--10.99%--generate_pseudo_legal_moves
+                                                |          |          |          |          
+                                                |          |          |          |--2.92%--add_castling_move
+                                                |          |          |          |          |          
+                                                |          |          |          |           --2.54%--is_square_attacked (inlined)
+                                                |          |          |          |                     |          
+                                                |          |          |          |                      --2.48%--calculate_attacks
+                                                |          |          |          |          
+                                                |          |          |           --1.07%--square_is_occupied (inlined)
+                                                |          |          |          
+                                                |          |          |--7.19%--unmake_move (inlined)
+                                                |          |          |          |          
+                                                |          |          |           --4.47%--set_piece
+                                                |          |          |                     |          
+                                                |          |          |                     |--2.00%--add_piece_square (inlined)
+                                                |          |          |                     |          
+                                                |          |          |                      --1.72%--remove_piece_square (inlined)
+                                                |          |          |          
+                                                |          |           --7.10%--order_moves (inlined)
+                                                |          |          
+                                                |          |--9.00%--is_king_attacked_at
+                                                |          |          |          
+                                                |          |           --8.89%--is_square_attacked (inlined)
+                                                |          |                     |          
+                                                |          |                      --8.89%--calculate_attacks
+                                                |          |          
+                                                |          |--4.70%--make_move
+                                                |          |          
+                                                |          |--2.26%--generate_pseudo_legal_moves
+                                                |          |          
+                                                |          |--1.80%--unmake_move (inlined)
+                                                |          |          |          
+                                                |          |           --1.04%--set_piece
+                                                |          |          
+                                                |           --1.45%--order_moves (inlined)
+                                                |          
+                                                 --1.55%--is_king_attacked_at
+                                                           |          
+                                                            --1.47%--is_square_attacked (inlined)
+                                                                      |          
+                                                                       --1.47%--calculate_attacks
+
+    55.59%    52.38%  [.] calculate_attacks                -      -            
+            |          
+            |--52.38%--_start
+            |          __libc_start_main@@GLIBC_2.34
+            |          call_init (inlined)
+            |          __libc_start_call_main
+            |          main
+            |          search_best_move_with_metrics
+            |          search_root_iteration (inlined)
+            |          negamax (inlined)
+            |          negamax (inlined)
+            |          |          
+            |           --52.37%--negamax (inlined)
+            |                     |          
+            |                      --52.31%--negamax (inlined)
+            |                                |          
+            |                                 --51.83%--negamax (inlined)
+            |                                           |          
+            |                                           |--49.96%--negamax (inlined)
+            |                                           |          |          
+            |                                           |          |--39.80%--negamax (inlined)
+            |                                           |          |          |          
+            |                                           |          |          |--27.29%--is_king_attacked_at
+            |                                           |          |          |          |          
+            |                                           |          |          |           --26.64%--is_square_attacked (inlined)
+            |                                           |          |          |                     |          
+            |                                           |          |          |                      --26.51%--calculate_attacks
+            |                                           |          |          |                                |          
+            |                                           |          |          |                                 --3.05%--mark_attack (inlined)
+            |                                           |          |          |                                           |          
+            |                                           |          |          |                                            --2.45%--mark_attack (inlined)
+            |                                           |          |          |          
+            |                                           |          |          |--6.49%--unmake_move (inlined)
+            |                                           |          |          |          |          
+            |                                           |          |          |           --4.13%--set_piece
+            |                                           |          |          |                     |          
+            |                                           |          |          |                     |--1.79%--add_piece_square (inlined)
+            |                                           |          |          |                     |          
+            |                                           |          |          |                      --1.63%--remove_piece_square (inlined)
+            |                                           |          |          |          
+            |                                           |          |           --3.07%--generate_pseudo_legal_moves
+            |                                           |          |                     |          
+            |                                           |          |                      --1.84%--add_castling_move
+            |                                           |          |                                |          
+            |                                           |          |                                 --1.75%--is_square_attacked (inlined)
+            |                                           |          |                                           |          
+            |                                           |          |                                            --1.71%--calculate_attacks
+            |                                           |          |          
+            |                                           |           --8.52%--is_king_attacked_at
+            |                                           |                     |          
+            |                                           |                      --8.43%--is_square_attacked (inlined)
+            |                                           |                                |          
+            |                                           |                                 --8.42%--calculate_attacks
+            |                                           |          
+            |                                            --1.46%--is_king_attacked_at
+            |                                                      |          
+            |                                                       --1.39%--is_square_attacked (inlined)
+            |                                                                 |          
+            |                                                                  --1.38%--calculate_attacks
+            |          
+             --3.21%--calculate_attacks
+
+    40.25%     0.83%  [.] is_king_attacked_at              -      -            
+            |          
+             --39.42%--is_king_attacked_at
+                       |          
+                        --38.57%--is_square_attacked (inlined)
+                                  |          
+                                   --38.42%--calculate_attacks
+                                             |          
+                                              --4.37%--mark_attack (inlined)
+                                                        |          
+                                                         --3.40%--mark_attack (inlined)
+
+    39.14%     0.00%  [.] is_square_attacked (inlined)     -      -            
+            |          
+             --39.00%--calculate_attacks
+                       |          
+                        --4.41%--mark_attack (inlined)
+                                  |          
+                                   --3.43%--mark_attack (inlined)
+
+    23.63%     6.07%  [.] make_move                        -      -            
+            |          
+            |--17.55%--make_move
+            |          |          
+            |          |--2.00%--move_piece (inlined)
+            |          |          |          
+            |          |           --1.78%--set_piece
+            |          |          
+            |           --1.17%--change_eval_piece (inlined)
+            |          
+             --6.07%--_start
+                       __libc_start_main@@GLIBC_2.34
+                       call_init (inlined)
+                       __libc_start_call_main
+                       main
+                       search_best_move_with_metrics
+                       search_root_iteration (inlined)
+                       negamax (inlined)
+                       negamax (inlined)
+                       |          
+                        --6.07%--negamax (inlined)
+                                  |          
+                                   --6.06%--negamax (inlined)
+                                             |          
+                                              --6.01%--negamax (inlined)
+                                                        |          
+                                                         --5.77%--negamax (inlined)
+                                                                   |          
+                                                                   |--4.47%--negamax (inlined)
+                                                                   |          |          
+                                                                   |           --3.66%--make_move
+                                                                   |          
+                                                                    --1.09%--make_move
+
+    20.21%    11.44%  [.] set_piece                        -      -            
+            |          
+            |--11.44%--_start
+            |          __libc_start_main@@GLIBC_2.34
+            |          call_init (inlined)
+            |          __libc_start_call_main
+            |          main
+            |          search_best_move_with_metrics
+            |          search_root_iteration (inlined)
+            |          negamax (inlined)
+            |          negamax (inlined)
+            |          |          
+            |           --11.43%--negamax (inlined)
+            |                     |          
+            |                      --11.42%--negamax (inlined)
+            |                                |          
+            |                                 --11.26%--negamax (inlined)
+            |                                           |          
+            |                                            --10.68%--negamax (inlined)
+            |                                                      |          
+            |                                                      |--7.72%--negamax (inlined)
+            |                                                      |          |          
+            |                                                      |           --7.20%--make_move
+            |                                                      |          
+            |                                                       --2.05%--make_move
+            |          
+             --8.78%--set_piece
+                       |          
+                       |--3.62%--add_piece_square (inlined)
+                       |          
+                        --2.73%--remove_piece_square (inlined)
+
+    15.65%    11.43%  [.] generate_pseudo_legal_moves      -      -            
+            |          
+            |--11.43%--_start
+            |          __libc_start_main@@GLIBC_2.34
+            |          call_init (inlined)
+            |          __libc_start_call_main
+            |          main
+            |          search_best_move_with_metrics
+            |          search_root_iteration (inlined)
+            |          negamax (inlined)
+            |          negamax (inlined)
+            |          negamax (inlined)
+            |          |          
+            |           --11.42%--negamax (inlined)
+            |                     |          
+            |                      --11.36%--negamax (inlined)
+            |                                |          
+            |                                 --10.83%--negamax (inlined)
+            |                                           |          
+            |                                           |--8.89%--negamax (inlined)
+            |                                           |          |          
+            |                                           |          |--7.63%--generate_pseudo_legal_moves
+            |                                           |          |          
+            |                                           |           --1.22%--order_moves (inlined)
+            |                                           |          
+            |                                            --1.63%--generate_pseudo_legal_moves
+            |          
+             --4.21%--generate_pseudo_legal_moves
+                       |          
+                        --2.41%--add_castling_move
+                                  |          
+                                   --2.29%--is_square_attacked (inlined)
+                                             |          
+                                              --2.24%--calculate_attacks
+
+     9.43%     0.00%  [.] unmake_move (inlined)            -      -            
+            |          
+             --5.78%--set_piece
+                       |          
+                       |--2.58%--add_piece_square (inlined)
+                       |          
+                        --2.20%--remove_piece_square (inlined)
+
+     9.02%     0.00%  [.] order_moves (inlined)            -      -            
+     8.16%     8.16%  [.] order_moves.isra.0               -      -            
+            |
+            ---__libc_start_main@@GLIBC_2.34
+               call_init (inlined)
+               __libc_start_call_main
+               main
+               search_best_move_with_metrics
+               search_root_iteration (inlined)
+               negamax (inlined)
+               negamax (inlined)
+               |          
+                --8.16%--negamax (inlined)
+                          |          
+                           --8.14%--negamax (inlined)
+                                     |          
+                                      --8.09%--negamax (inlined)
+                                                |          
+                                                 --7.71%--negamax (inlined)
+                                                           |          
+                                                           |--6.38%--negamax (inlined)
+                                                           |          |          
+                                                           |          |--5.09%--order_moves (inlined)
+                                                           |          |          
+                                                           |           --1.06%--make_move
+                                                           |          
+                                                            --1.04%--order_moves (inlined)
+
+     4.95%     0.00%  [.] mark_attack (inlined)            -      -            
+            |          
+             --3.72%--mark_attack (inlined)
+
+     4.43%     4.43%  [.] negamax.isra.0                   -      -            
+            |
+            ---__libc_start_main@@GLIBC_2.34
+               call_init (inlined)
+               __libc_start_call_main
+               main
+               search_best_move_with_metrics
+               search_root_iteration (inlined)
+               negamax (inlined)
+               negamax (inlined)
+               |          
+                --4.42%--negamax (inlined)
+                          |          
+                           --4.42%--negamax (inlined)
+                                     |          
+                                      --4.38%--negamax (inlined)
+                                                |          
+                                                 --4.19%--negamax (inlined)
+                                                           |          
+                                                            --3.15%--negamax (inlined)
+                                                                      |          
+                                                                       --1.62%--make_move
+
+     4.07%     0.50%  [.] add_castling_move                -      -            
+            |          
+             --3.57%--add_castling_move
+                       |          
+                        --3.08%--is_square_attacked (inlined)
+                                  |          
+                                   --3.01%--calculate_attacks
+
+     3.99%     0.00%  [.] add_piece_square (inlined)       -      -            
+     3.26%     0.00%  [.] move_piece (inlined)             -      -            
+            |          
+             --2.92%--set_piece
+                       |          
+                        --1.39%--add_piece_square (inlined)
+
+     3.17%     0.00%  [.] is_square_attacked (inlined)     -      -            
+            |          
+             --3.10%--calculate_attacks
+
+     2.95%     0.00%  [.] remove_piece_square (inlined)    -      -            
+     2.05%     0.00%  [.] change_eval_piece (inlined)      -      -            
+     1.98%     1.98%  [.] change_eval_piece.part.0         -      -            
+            |
+            ---__libc_start_main@@GLIBC_2.34
+               call_init (inlined)
+               __libc_start_call_main
+               main
+               search_best_move_with_metrics
+               search_root_iteration (inlined)
+               negamax (inlined)
+               negamax (inlined)
+               negamax (inlined)
+               |          
+                --1.97%--negamax (inlined)
+                          |          
+                           --1.94%--negamax (inlined)
+                                     |          
+                                      --1.85%--negamax (inlined)
+                                                |          
+                                                 --1.50%--negamax (inlined)
+                                                           |          
+                                                            --1.44%--make_move
+
+     1.60%     1.60%  [.] unmake_move.isra.0               -      -            
+            |
+            ---__libc_start_main@@GLIBC_2.34
+               call_init (inlined)
+               __libc_start_call_main
+               main
+               search_best_move_with_metrics
+               search_root_iteration (inlined)
+               negamax (inlined)
+               negamax (inlined)
+               negamax (inlined)
+               negamax (inlined)
+               |          
+                --1.58%--negamax (inlined)
+                          |          
+                           --1.47%--negamax (inlined)
+
+     1.40%     0.00%  [.] square_is_occupied (inlined)     -      -            
+     1.30%     0.00%  [.] change_eval_piece (inlined)      -      -            
+     1.08%     0.72%  [.] __memmove_avx512_unaligned_erms  -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

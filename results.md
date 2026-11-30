@@ -46,3 +46,10 @@ Rank Name                          Elo     +/-   Games   Score    Draw
    2 ChessC3                        20      11    2000   52.8%   46.0% 
    3 SF1550                        -66      15    2000   40.6%   11.0% 
 
+ChessC5 switches to piece lists and bitmaps, which seems to make it worse:
+
+Rank Name                          Elo     +/-   Games   Score    Draw 
+   1 ChessC4                        76      15    1500   60.7%   28.9% 
+   2 ChessC3                        19      14    1500   52.8%   40.2% 
+   3 ChessC5                       -29      14    1500   45.8%   32.5% 
+   4 SF1550                        -66      17    1500   40.7%    7.7% 

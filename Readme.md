@@ -72,6 +72,8 @@ Supported search limits include `depth`, `movetime`, `wtime`, `btime`, `winc`,
 - `include/chess_types.h` defines shared engine data structures and constants.
 - `include/negamax.h` declares the search interface used by the UCI server.
 - `include/opening_book.h` declares the opening-book interface.
+- `toward_bitmaps.md` describes the hybrid square-list and bitmap board
+  representation used by the search engine.
 
 ## Performance tests
 

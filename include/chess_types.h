@@ -16,6 +16,7 @@
 #define BOARD_FILES 8
 #define BOARD_RANKS 8
 #define BOARD_SQUARES (BOARD_FILES * BOARD_RANKS)
+#define PIECE_LIST_CAPACITY 10
 
 typedef enum {
     EMPTY = 0,
@@ -50,14 +51,24 @@ typedef struct {
 
 typedef struct {
     int score;
-    int king_squares[2];
     int queen_counts[2];
     int rook_counts[2];
     int minor_counts[2];
 } EvalState;
 
 typedef struct {
+    uint8_t count;
+    uint8_t squares[PIECE_LIST_CAPACITY];
+} PieceList;
+
+typedef struct {
     int sq[BOARD_SQUARES];
+    PieceList pieces[2][KING + 1];
+    int king_squares[2];
+    uint64_t occupied[2];
+    uint64_t attacked[2];
+    uint64_t moved;
+    bool attacked_valid[2];
     int side_to_move;
     int castling_rights;
     int en_passant_square;
@@ -73,6 +84,9 @@ typedef struct {
     int prev_castling_rights;
     int prev_en_passant_square;
     EvalState prev_eval;
+    uint64_t prev_attacked[2];
+    uint64_t prev_moved;
+    bool prev_attacked_valid[2];
     bool valid;
 } UndoInfo;
 

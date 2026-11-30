@@ -109,14 +109,26 @@ A cancellation check occurs immediately and periodically inside the negamax trav
 
 ## Board representation
 
-The board is a rank-major array of 64 signed integers:
+The board uses a hybrid representation. Its rank-major `sq[64]` array retains
+constant-time piece lookup; sorted per-side/per-piece square lists let move
+generation visit only pieces of the side to move. Two 64-bit occupancy maps
+identify friendly pieces, enemy pieces, and blockers. King locations are
+cached separately, and the per-piece evaluation cache retains material,
+positional score, and piece counts.
 
-- Positive values represent white pieces; negative values represent black pieces.
-- `PieceType` defines pawn through king values.
-- `Board` also stores side to move, castling rights, en-passant square, and a node counter.
-- `UndoInfo` restores captured pieces, turn, castling state, and en-passant state after recursive moves.
+Each side also has an independently and lazily calculated 64-bit
+attacked-square map. Piece updates invalidate both caches; king-safety and
+castling checks reuse the requested side's map until the next board change. A
+moved-piece bitmap tracks which currently occupied squares contain pieces that
+have moved.
 
-Move generation covers pawns, knight jumps, sliding pieces, king moves, castling, promotion, and en passant. Move legality is checked by making the move and verifying that the moving side's king is not attacked.
+`make_move` updates the square array, piece lists, occupancy maps, king
+locations, evaluation cache, castling rights, en-passant square, and moved
+bitmap together. `unmake_move` restores the previous state, including cached
+attack data. Move generation handles pawns, knight jumps, sliding pieces,
+king moves, castling, promotion, and en passant. Legality is checked by making
+each candidate and testing whether the moving side's king is attacked.
+Representation details are described in [toward_bitmaps.md](./toward_bitmaps.md).
 
 ## Time and search limits
 

@@ -11,6 +11,67 @@ static int contains_move(const Move *moves, int count, int from, int to, char pr
     return 0;
 }
 
+static void assert_board_representation_consistent(const Board *board) {
+    uint64_t occupied[2] = {0, 0};
+    int counts[2][KING + 1] = {{0}};
+    int kings[2] = {INVALID_SQUARE, INVALID_SQUARE};
+
+    for (int square = 0; square < BOARD_SQUARES; square++) {
+        int piece = board->sq[square];
+        if (piece == EMPTY) continue;
+        int side = side_index(piece_side(piece));
+        int type = piece_type(piece);
+        occupied[side] |= UINT64_C(1) << square;
+        counts[side][type]++;
+        if (type == KING) kings[side] = square;
+    }
+
+    assert(board->occupied[0] == occupied[0]);
+    assert(board->occupied[1] == occupied[1]);
+    for (int side = 0; side < 2; side++) {
+        assert(board->king_squares[side] == kings[side]);
+        for (int type = PAWN; type <= KING; type++) {
+            const PieceList *list = &board->pieces[side][type];
+            assert(list->count == counts[side][type]);
+            for (int i = 0; i < list->count; i++) {
+                int square = list->squares[i];
+                int piece = board->sq[square];
+                assert(piece_type(piece) == type);
+                assert(side_index(piece_side(piece)) == side);
+                if (i > 0) assert(list->squares[i - 1] < list->squares[i]);
+            }
+        }
+    }
+
+    for (int side = 0; side < 2; side++) {
+        if (!board->attacked_valid[side]) continue;
+        Board rebuilt = *board;
+        calculate_attacks(&rebuilt, side);
+        assert(board->attacked[side] == rebuilt.attacked[side]);
+    }
+}
+
+static uint64_t legal_perft(Board *board, int depth) {
+    if (depth == 0) return 1;
+    Move moves[MAX_MOVES];
+    int count = generate_pseudo_legal_moves(board, moves);
+    int moving_side = board->side_to_move;
+    int king_square = find_king_square(board, moving_side);
+    uint64_t nodes = 0;
+    for (int i = 0; i < count; i++) {
+        int moving_piece = board->sq[moves[i].from];
+        int next_king_square = king_square_after_move(
+            king_square, moving_side, moving_piece, moves[i]
+        );
+        UndoInfo undo = make_move(board, moves[i]);
+        if (!is_king_attacked_at(board, moving_side, next_king_square)) {
+            nodes += legal_perft(board, depth - 1);
+        }
+        unmake_move(board, undo);
+    }
+    return nodes;
+}
+
 static void test_fen_and_piece_conversion(void) {
     Board board;
     board_from_fen(&board, "4k3/8/8/8/8/8/4P3/4K3 b Kq e3 0 1");
@@ -21,9 +82,16 @@ static void test_fen_and_piece_conversion(void) {
     assert(board.castling_rights ==
            (WHITE_KINGSIDE_CASTLE | BLACK_QUEENSIDE_CASTLE));
     assert(board.en_passant_square == 20);
+    assert_board_representation_consistent(&board);
     assert(char_to_piece('Q') == 5);
     assert(char_to_piece('n') == -2);
     assert(char_to_piece('?') == 0);
+}
+
+static void test_perft(void) {
+    Board board;
+    board_from_fen(&board, START_FEN);
+    assert(legal_perft(&board, 3) == 8902);
 }
 
 static void test_move_generation(void) {
@@ -167,6 +235,7 @@ static void test_evaluation_and_attacks(void) {
 }
 
 static void assert_eval_cache_consistent(const Board *board) {
+    assert_board_representation_consistent(board);
     Board rebuilt = *board;
     initialize_eval_state(&rebuilt);
     assert(memcmp(&board->eval, &rebuilt.eval, sizeof(board->eval)) == 0);
@@ -268,6 +337,7 @@ static void test_public_search(void) {
 
 int main(void) {
     test_fen_and_piece_conversion();
+    test_perft();
     test_move_generation();
     test_en_passant_generation_and_undo();
     test_castling_generation_and_undo();

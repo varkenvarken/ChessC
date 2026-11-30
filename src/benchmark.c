@@ -135,7 +135,8 @@ int main(int argc, char **argv) {
         while (phase_index < phase_count && strcmp(phase_names[phase_index], positions[i].phase) != 0)
             phase_index++;
         if (phase_index == phase_count) {
-            snprintf(phase_names[phase_count], sizeof(phase_names[phase_count]), "%s", positions[i].phase);
+            size_t phase_length = strlen(positions[i].phase);
+            memcpy(phase_names[phase_count], positions[i].phase, phase_length + 1);
             phase_count++;
         }
 

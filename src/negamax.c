@@ -981,6 +981,10 @@ static int negamax(
         return 0;
     }
 
+    if (ctx->has_node_limit && board->nodes >= ctx->node_limit) {
+        ctx->aborted = true;
+        return 0;
+    }
     board->nodes++;
     if ((board->nodes & STOP_CHECK_MASK) == 0 && should_stop(stop_flag)) {
         ctx->aborted = true;
@@ -1179,7 +1183,9 @@ void search_best_move_with_metrics(
         SearchContext ctx = {
             .aborted = false,
             .score = 0,
-            .best_move = completed_best
+            .best_move = completed_best,
+            .node_limit = limits->nodes,
+            .has_node_limit = limits->has_node_limit
         };
 
         int alpha = -INF_SCORE;

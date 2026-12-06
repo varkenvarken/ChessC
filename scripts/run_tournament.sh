@@ -58,7 +58,7 @@ trap cleanup EXIT
 if ! "$cutechess_cli" \
     -engine "name=$engine_a_name" "cmd=$engine_a" proto=uci \
     -engine "name=$engine_b_name" "cmd=$engine_b" proto=uci \
-    -each option.OwnBook=false tc=40/10 \
+    -each option.OwnBook=false tc=inf nodes=5000\
     -openings "file=$opening_suite" format=epd order=random plies=20 \
     -games 2 \
     -rounds "$rounds" -repeat -concurrency 16 \

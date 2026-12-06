@@ -40,13 +40,19 @@ static void test_new_game_and_position_parsing(void) {
 
 static void test_go_parsing(void) {
     SearchLimits limits;
-    parse_go("go depth 7 movetime 1200 wtime 5000 btime 4000 winc 100 binc 200", &limits);
+    parse_go("go depth 7 movetime 1200 wtime 5000 btime 4000 winc 100 binc 200 nodes 250000", &limits);
     assert(limits.depth == 7 && limits.movetime_ms == 1200);
     assert(limits.wtime_ms == 5000 && limits.btime_ms == 4000);
     assert(limits.winc_ms == 100 && limits.binc_ms == 200);
+    assert(limits.has_node_limit && limits.nodes == 250000);
     assert(!limits.infinite);
     parse_go("go infinite", &limits);
     assert(limits.infinite && limits.depth == 0 && limits.movetime_ms == 0);
+    assert(!limits.has_node_limit);
+    parse_go("go nodes 0", &limits);
+    assert(limits.has_node_limit && limits.nodes == 0);
+    parse_go("go nodes -1", &limits);
+    assert(!limits.has_node_limit);
 }
 
 static void test_opening_book(void) {

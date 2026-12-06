@@ -106,6 +106,8 @@ typedef struct {
     int btime_ms;
     int winc_ms;
     int binc_ms;
+    uint64_t nodes;
+    bool has_node_limit;
     bool infinite;
 } SearchLimits;
 
@@ -133,6 +135,8 @@ typedef struct {
     bool aborted;
     int score;
     Move best_move;
+    uint64_t node_limit;
+    bool has_node_limit;
 } SearchContext;
 
 #endif

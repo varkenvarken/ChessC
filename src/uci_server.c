@@ -2,6 +2,7 @@
 #include "opening_book.h"
 
 #include <ctype.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -192,6 +193,22 @@ static void parse_position(const char *line, GameState *game) {
     }
 }
 
+static bool parse_node_limit(const char *value, uint64_t *nodes) {
+    if (!value || !*value) return false;
+    for (const char *cursor = value; *cursor; ++cursor) {
+        if (!isdigit((unsigned char)*cursor)) return false;
+    }
+
+    errno = 0;
+    char *end = NULL;
+    unsigned long long parsed = strtoull(value, &end, 10);
+    if (errno == ERANGE || end == value || *end != '\0' || parsed > UINT64_MAX) {
+        return false;
+    }
+    *nodes = (uint64_t)parsed;
+    return true;
+}
+
 static void parse_go(const char *line, SearchLimits *limits) {
     memset(limits, 0, sizeof(*limits));
 
@@ -213,6 +230,12 @@ static void parse_go(const char *line, SearchLimits *limits) {
             limits->winc_ms = atoi(tok);
         } else if (strcmp(tok, "binc") == 0 && (tok = strtok_r(NULL, " \t\r\n", &saveptr))) {
             limits->binc_ms = atoi(tok);
+        } else if (strcmp(tok, "nodes") == 0 && (tok = strtok_r(NULL, " \t\r\n", &saveptr))) {
+            uint64_t nodes;
+            if (parse_node_limit(tok, &nodes)) {
+                limits->nodes = nodes;
+                limits->has_node_limit = true;
+            }
         } else if (strcmp(tok, "infinite") == 0) {
             limits->infinite = true;
         }

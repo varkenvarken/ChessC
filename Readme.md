@@ -58,8 +58,9 @@ position startpos
 go depth 4
 ```
 
-Supported search limits include `depth`, `movetime`, `wtime`, `btime`, `winc`,
-`binc`, and `infinite`. Send `stop` to stop an active search and `quit` to exit.
+Supported search limits include `depth`, `nodes`, `movetime`, `wtime`, `btime`,
+`winc`, `binc`, and `infinite`. Send `stop` to stop an active search and `quit`
+to exit.
 
 ## Source layout
 

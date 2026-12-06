@@ -370,6 +370,28 @@ static void test_public_search(void) {
     assert(strcmp(bestmove, "0000") == 0);
 }
 
+static void test_node_limited_search(void) {
+    GameState game = {0};
+    game.use_startpos = true;
+    SearchLimits limits = {
+        .depth = 8,
+        .nodes = 100,
+        .has_node_limit = true
+    };
+    char bestmove[MAX_MOVE_LEN];
+    uint64_t nodes = 0;
+    search_best_move_with_metrics(&game, &limits, NULL, bestmove,
+                                  sizeof(bestmove), &nodes, NULL, false);
+    assert(nodes == 100);
+    assert(strlen(bestmove) >= 4 && strlen(bestmove) <= 5);
+
+    limits.nodes = 0;
+    search_best_move_with_metrics(&game, &limits, NULL, bestmove,
+                                  sizeof(bestmove), &nodes, NULL, false);
+    assert(nodes == 0);
+    assert(strlen(bestmove) >= 4 && strlen(bestmove) <= 5);
+}
+
 int main(void) {
     test_fen_and_piece_conversion();
     test_perft();
@@ -383,6 +405,7 @@ int main(void) {
     test_king_square_tracking();
     test_move_order_and_search_terminals();
     test_public_search();
+    test_node_limited_search();
     puts("negamax tests: ok");
     return 0;
 }

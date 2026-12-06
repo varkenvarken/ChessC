@@ -82,6 +82,20 @@ Run the fixed-depth benchmark with `make benchmark` (or set `DEPTH` and
 and saves the same report in `benchmarks/` with the run timestamp, current
 commit, and overall average nodes per second in the filename.
 
+## Executable history and tournaments
+
+Run `make install-hooks` once to enable the repository's post-commit hook. When
+a commit changes `build/uci_server`, the hook archives that committed
+executable in `history/` using the commit timestamp and short hash. Git does
+not make the final commit hash available before the commit, so the archive is
+created immediately after that commit and is not included in it.
+
+Run `make tournament` to play the two most recent executable archives against
+each other using `tournament/UHO_4060_v4.epd` and Cutechess. The default is
+500 rounds; use `make tournament ROUNDS=2` for a short test. Cutechess writes
+the PGN to `tournaments/`, and the estimated relative Elo of the first engine
+versus the second is appended to `tournaments/results.csv`.
+
 For profiling:
 
 use `sudo sysctl -w kernel.perf_event_paranoid=1` **outside** of the container

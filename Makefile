@@ -8,7 +8,7 @@ SOURCES := src/uci_server.c src/negamax.c src/opening_book.c
 TEST_TARGETS := build/test_negamax build/test_uci_server
 BENCHMARK := build/benchmark
 
-.PHONY: all clean test benchmark
+.PHONY: all clean test benchmark install-hooks tournament
 
 all: $(TARGET) build/opening_book.txt
 
@@ -39,8 +39,16 @@ test: $(TEST_TARGETS)
 benchmark: $(BENCHMARK) benchmarks/benchmark.positions
 	./$(BENCHMARK) $(DEPTH) $(POSITIONS)
 
+install-hooks:
+	git config --local core.hooksPath .githooks
+
+tournament:
+	ROUNDS=$(ROUNDS) CUTECHESS_CLI="$(CUTECHESS_CLI)" ./scripts/run_tournament.sh
+
 DEPTH ?= 6
 POSITIONS ?= benchmarks/benchmark.positions
+ROUNDS ?= 500
+CUTECHESS_CLI ?= /cutechess/build/cutechess-cli
 
 clean:
 	rm -f $(TARGET) $(TEST_TARGETS) $(BENCHMARK) build/opening_book.txt

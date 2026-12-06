@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+
+commit=$(git rev-parse HEAD)
+if ! git diff-tree --root -m --no-commit-id --name-only -r "$commit" -- build/uci_server |
+    grep -Fxq 'build/uci_server'; then
+    exit 0
+fi
+
+if ! git cat-file -e "$commit:build/uci_server" 2>/dev/null; then
+    exit 0
+fi
+
+timestamp=$(git show -s --format=%cd --date=format-local:%Y%m%d-%H:%M:%S "$commit")
+commit_short=${commit:0:7}
+history_dir="$repo_root/history"
+archive="$history_dir/$timestamp-$commit_short-uci_server"
+
+mkdir -p "$history_dir"
+if [[ -e "$archive" ]]; then
+    printf 'post-commit: archive already exists: %s\n' "$archive" >&2
+    exit 1
+fi
+
+temporary_archive=$(mktemp "$history_dir/.${commit_short}.XXXXXX")
+trap 'rm -f -- "$temporary_archive"' EXIT
+if ! git show "$commit:build/uci_server" > "$temporary_archive"; then
+    printf 'post-commit: cannot read build/uci_server from commit %s\n' "$commit_short" >&2
+    exit 1
+fi
+chmod 755 "$temporary_archive"
+mv -- "$temporary_archive" "$archive"
+trap - EXIT
+
+printf 'Archived committed build/uci_server as %s\n' "$archive"

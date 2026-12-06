@@ -77,5 +77,12 @@ Supported search limits include `depth`, `movetime`, `wtime`, `btime`, `winc`,
 
 ## Performance tests
 
-use `sudo sysctl -w kernel.perf_event_paranoid=1` outside of the container
-before running scripts/profile.dh
+Run the fixed-depth benchmark with `make benchmark` (or set `DEPTH` and
+`POSITIONS` to override its defaults). It prints its report to standard output
+and saves the same report in `benchmarks/` with the run timestamp, current
+commit, and overall average nodes per second in the filename.
+
+For profiling:
+
+use `sudo sysctl -w kernel.perf_event_paranoid=1` **outside** of the container
+before running scripts/profile.sh

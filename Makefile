@@ -36,11 +36,11 @@ test: $(TEST_TARGETS)
 	./build/test_negamax
 	./build/test_uci_server
 
-benchmark: $(BENCHMARK) benchmark.positions
+benchmark: $(BENCHMARK) benchmarks/benchmark.positions
 	./$(BENCHMARK) $(DEPTH) $(POSITIONS)
 
-DEPTH ?= 5
-POSITIONS ?= benchmark.positions
+DEPTH ?= 6
+POSITIONS ?= benchmarks/benchmark.positions
 
 clean:
 	rm -f $(TARGET) $(TEST_TARGETS) $(BENCHMARK) build/opening_book.txt

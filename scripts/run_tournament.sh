@@ -5,6 +5,10 @@ repo_root=$(git rev-parse --show-toplevel)
 cd "$repo_root"
 
 rounds=${ROUNDS:-500}
+nodes=${NODES:-5000000}
+timecontrol=${TIMECONTROL:-40/10}
+depth=${DEPTH:-5}
+
 cutechess_cli=${CUTECHESS_CLI:-/cutechess/build/cutechess-cli}
 history_dir="$repo_root/history"
 opening_suite="$repo_root/tournament/UHO_4060_v4.epd"
@@ -46,6 +50,8 @@ if [[ -e "$pgn_path" ]]; then
     exit 1
 fi
 
+
+# running node limited test
 log_file=$(mktemp)
 csv_migration_file=
 cleanup() {
@@ -58,7 +64,7 @@ trap cleanup EXIT
 if ! "$cutechess_cli" \
     -engine "name=$engine_a_name" "cmd=$engine_a" proto=uci \
     -engine "name=$engine_b_name" "cmd=$engine_b" proto=uci \
-    -each option.OwnBook=false tc=inf nodes=5000\
+    -each option.OwnBook=false tc=inf nodes="$nodes"\
     -openings "file=$opening_suite" format=epd order=random plies=20 \
     -games 2 \
     -rounds "$rounds" -repeat -concurrency 16 \
@@ -85,10 +91,12 @@ elo_metrics=$(awk '
 read -r relative_elo elo_error <<< "$elo_metrics"
 
 if [[ ! -s "$csv_path" ]]; then
-    printf 'engine_a,engine_b,relative_elo,elo_error\n' > "$csv_path"
+    printf 'engine_a,engine_b,relative_elo,elo_error,nodes,depth,time_control\n' > "$csv_path"
 else
     csv_header=$(head -n 1 "$csv_path")
     case "$csv_header" in
+        engine_a,engine_b,relative_elo,elo_error,nodes,depth,time_control)
+            ;;
         engine_a,engine_b,relative_elo,elo_error)
             ;;
         engine_a,engine_b,relative_elo)
@@ -105,7 +113,141 @@ else
             ;;
     esac
 fi
-printf '"%s","%s",%s,%s\n' "$engine_a_name" "$engine_b_name" \
-    "$relative_elo" "$elo_error" >> "$csv_path"
+printf '"%s","%s",%s,%s,%s,,\n' "$engine_a_name" "$engine_b_name"\
+    "$relative_elo" "$elo_error" "$nodes">> "$csv_path"
+printf 'Saved tournament PGN: %s\nAppended Cutechess Elo and error to: %s\n' \
+    "$pgn_path" "$csv_path"
+
+# running depth limited test
+log_file=$(mktemp)
+csv_migration_file=
+cleanup() {
+    rm -f -- "$log_file"
+    if [[ -n "$csv_migration_file" ]]; then
+        rm -f -- "$csv_migration_file"
+    fi
+}
+trap cleanup EXIT
+if ! "$cutechess_cli" \
+    -engine "name=$engine_a_name" "cmd=$engine_a" proto=uci \
+    -engine "name=$engine_b_name" "cmd=$engine_b" proto=uci \
+    -each option.OwnBook=false tc=inf depth="$depth"\
+    -openings "file=$opening_suite" format=epd order=random plies=20 \
+    -games 2 \
+    -rounds "$rounds" -repeat -concurrency 16 \
+    -pgnout "$pgn_path" 2>&1 | tee "$log_file"; then
+    printf 'tournament: Cutechess failed; see output above\n' >&2
+    exit 1
+fi
+
+elo_metrics=$(awk '
+    $1 == "Elo" && $2 == "difference:" {
+        relative_elo = $3
+        elo_error = $5
+        sub(/,$/, "", elo_error)
+        found = 1
+    }
+    END {
+        if (!found) exit 1
+        print relative_elo, elo_error
+    }
+' "$log_file") || {
+    printf 'tournament: could not find the Elo difference in Cutechess output\n' >&2
+    exit 1
+}
+read -r relative_elo elo_error <<< "$elo_metrics"
+
+if [[ ! -s "$csv_path" ]]; then
+    printf 'engine_a,engine_b,relative_elo,elo_error,nodes,depth,time_control\n' > "$csv_path"
+else
+    csv_header=$(head -n 1 "$csv_path")
+    case "$csv_header" in
+        engine_a,engine_b,relative_elo,elo_error,nodes,depth,time_control)
+            ;;
+        engine_a,engine_b,relative_elo,elo_error)
+            ;;
+        engine_a,engine_b,relative_elo)
+            csv_migration_file=$(mktemp "${csv_path}.XXXXXX")
+            awk 'NR == 1 { print $0 ",elo_error"; next } { print $0 "," }' \
+                "$csv_path" > "$csv_migration_file"
+            chmod --reference="$csv_path" "$csv_migration_file"
+            mv -- "$csv_migration_file" "$csv_path"
+            csv_migration_file=
+            ;;
+        *)
+            printf 'tournament: unsupported CSV header in %s\n' "$csv_path" >&2
+            exit 1
+            ;;
+    esac
+fi
+printf '"%s","%s",%s,%s,,%s,\n' "$engine_a_name" "$engine_b_name"\
+    "$relative_elo" "$elo_error" "$depth">> "$csv_path"
+printf 'Saved tournament PGN: %s\nAppended Cutechess Elo and error to: %s\n' \
+    "$pgn_path" "$csv_path"
+
+# running time limited test
+log_file=$(mktemp)
+csv_migration_file=
+cleanup() {
+    rm -f -- "$log_file"
+    if [[ -n "$csv_migration_file" ]]; then
+        rm -f -- "$csv_migration_file"
+    fi
+}
+trap cleanup EXIT
+if ! "$cutechess_cli" \
+    -engine "name=$engine_a_name" "cmd=$engine_a" proto=uci \
+    -engine "name=$engine_b_name" "cmd=$engine_b" proto=uci \
+    -each option.OwnBook=false tc=inf tc="$timecontrol"\
+    -openings "file=$opening_suite" format=epd order=random plies=20 \
+    -games 2 \
+    -rounds "$rounds" -repeat -concurrency 16 \
+    -pgnout "$pgn_path" 2>&1 | tee "$log_file"; then
+    printf 'tournament: Cutechess failed; see output above\n' >&2
+    exit 1
+fi
+
+elo_metrics=$(awk '
+    $1 == "Elo" && $2 == "difference:" {
+        relative_elo = $3
+        elo_error = $5
+        sub(/,$/, "", elo_error)
+        found = 1
+    }
+    END {
+        if (!found) exit 1
+        print relative_elo, elo_error
+    }
+' "$log_file") || {
+    printf 'tournament: could not find the Elo difference in Cutechess output\n' >&2
+    exit 1
+}
+read -r relative_elo elo_error <<< "$elo_metrics"
+
+if [[ ! -s "$csv_path" ]]; then
+    printf 'engine_a,engine_b,relative_elo,elo_error,nodes,depth,time_control\n' > "$csv_path"
+else
+    csv_header=$(head -n 1 "$csv_path")
+    case "$csv_header" in
+        engine_a,engine_b,relative_elo,elo_error,nodes,depth,time_control)
+            ;;
+        engine_a,engine_b,relative_elo,elo_error)
+            ;;
+        engine_a,engine_b,relative_elo)
+            csv_migration_file=$(mktemp "${csv_path}.XXXXXX")
+            awk 'NR == 1 { print $0 ",elo_error"; next } { print $0 "," }' \
+                "$csv_path" > "$csv_migration_file"
+            chmod --reference="$csv_path" "$csv_migration_file"
+            mv -- "$csv_migration_file" "$csv_path"
+            csv_migration_file=
+            ;;
+        *)
+            printf 'tournament: unsupported CSV header in %s\n' "$csv_path" >&2
+            exit 1
+            ;;
+    esac
+fi
+printf '"%s","%s",%s,%s,,,"%s"\n' "$engine_a_name" "$engine_b_name"\
+    "$relative_elo" "$elo_error" "$timecontrol">> "$csv_path"
 printf 'Saved tournament PGN: %s\nAppended Cutechess Elo and error to: %s\n' \
     "$pgn_path" "$csv_path"

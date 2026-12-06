@@ -92,10 +92,12 @@ not make the final commit hash available before the commit, so the archive is
 created immediately after that commit and is not included in it.
 
 Run `make tournament` to play the two most recent executable archives against
-each other using `tournament/UHO_4060_v4.epd` and Cutechess. The default is
-500 rounds; use `make tournament ROUNDS=2` for a short test. Cutechess writes
-the PGN to `tournaments/`, and Cutechess's Elo difference and error for the
-first engine versus the second are appended to `tournaments/results.csv`.
+each other using `tournament/UHO_4060_v4.epd` and Cutechess. It runs node-
+limited, depth-limited, and time-controlled tournaments with the same opening
+random seed. The default is 500 rounds; use `make tournament ROUNDS=2` for a
+short test. Cutechess writes each PGN to `tournaments/` and appends the
+timestamp, tournament type, Elo difference/error, limit, and win/loss/draw
+counts to `tournaments/results.csv`.
 
 For profiling:
 

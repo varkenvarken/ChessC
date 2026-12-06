@@ -8,7 +8,7 @@ SOURCES := src/uci_server.c src/negamax.c src/opening_book.c
 TEST_TARGETS := build/test_negamax build/test_uci_server
 BENCHMARK := build/benchmark
 
-.PHONY: all clean test benchmark install-hooks tournament
+.PHONY: all clean test benchmark install-hooks tournament reference
 
 all: $(TARGET) build/opening_book.txt
 
@@ -47,11 +47,19 @@ tournament:
 		TIMECONTROL="$(TIMECONTROL)" CUTECHESS_CLI="$(CUTECHESS_CLI)" \
 		./scripts/run_tournament.sh
 
+reference:
+	ROUNDS=$(ROUNDS) TIMECONTROL="$(TIMECONTROL)" \
+		REFERENCE_ELO=$(REFERENCE_ELO) STOCKFISH="$(STOCKFISH)" \
+		CUTECHESS_CLI="$(CUTECHESS_CLI)" \
+		./scripts/run_tournament.sh reference
+
 DEPTH ?= 6
 POSITIONS ?= benchmarks/benchmark.positions
 ROUNDS ?= 500
 NODES ?= 1500000
 TIMECONTROL ?= 40/10
+REFERENCE_ELO ?= 1550
+STOCKFISH ?= bin/stockfish
 CUTECHESS_CLI ?= /cutechess/build/cutechess-cli
 
 clean:

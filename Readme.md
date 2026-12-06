@@ -99,6 +99,10 @@ short test. Cutechess writes each PGN to `tournaments/` and appends the
 timestamp, tournament type, Elo difference/error, limit, and win/loss/draw
 counts to `tournaments/results.csv`.
 
+Run `make reference` to compare Stockfish, limited to 1550 Elo by default,
+against the latest archived ChessC executable using the same time control.
+Override the Stockfish limit with `make reference REFERENCE_ELO=1800`.
+
 For profiling:
 
 use `sudo sysctl -w kernel.perf_event_paranoid=1` **outside** of the container

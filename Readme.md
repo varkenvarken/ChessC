@@ -93,8 +93,8 @@ created immediately after that commit and is not included in it.
 Run `make tournament` to play the two most recent executable archives against
 each other using `tournament/UHO_4060_v4.epd` and Cutechess. The default is
 500 rounds; use `make tournament ROUNDS=2` for a short test. Cutechess writes
-the PGN to `tournaments/`, and the estimated relative Elo of the first engine
-versus the second is appended to `tournaments/results.csv`.
+the PGN to `tournaments/`, and Cutechess's Elo difference and error for the
+first engine versus the second are appended to `tournaments/results.csv`.
 
 For profiling:
 

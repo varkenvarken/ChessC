@@ -43,15 +43,14 @@ install-hooks:
 	git config --local core.hooksPath .githooks
 
 tournament:
-	ROUNDS=$(ROUNDS) NODES=$(NODES) DEPTH=$(TOURNAMENT_DEPTH) \
+	ROUNDS=$(ROUNDS) NODES=$(NODES) DEPTH=$(DEPTH) \
 		TIMECONTROL="$(TIMECONTROL)" CUTECHESS_CLI="$(CUTECHESS_CLI)" \
 		./scripts/run_tournament.sh
 
 DEPTH ?= 6
 POSITIONS ?= benchmarks/benchmark.positions
 ROUNDS ?= 500
-NODES ?= 5000000
-TOURNAMENT_DEPTH ?= 5
+NODES ?= 1500000
 TIMECONTROL ?= 40/10
 CUTECHESS_CLI ?= /cutechess/build/cutechess-cli
 

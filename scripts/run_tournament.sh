@@ -5,9 +5,9 @@ repo_root=$(git rev-parse --show-toplevel)
 cd "$repo_root"
 
 rounds=${ROUNDS:-500}
-nodes=${NODES:-1000000}
+nodes=${NODES:-1500000}
 timecontrol=${TIMECONTROL:-40/10}
-depth=${DEPTH:-5}
+depth=${DEPTH:-6}
 cutechess_cli=${CUTECHESS_CLI:-/cutechess/build/cutechess-cli}
 history_dir="$repo_root/history"
 opening_suite="$repo_root/tournament/UHO_4060_v4.epd"
@@ -103,7 +103,7 @@ run_tournament() (
         -games 2 -rounds "$rounds" -repeat \
         -resign movecount=3 score=600 twosided=true \
         -draw movenumber=40 movecount=8 score=10 \
-        -srand 2 -concurrency 16 \
+        -srand 2 -concurrency 12 \
         -pgnout "$pgn_path" 2>&1 | tee "$log_file"; then
         printf 'tournament: Cutechess failed; see output above\n' >&2
         exit 1

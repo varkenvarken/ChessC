@@ -1,0 +1,6 @@
+timestamp,tournament_type,engine_a,engine_b,relative_elo,elo_error,nodes,depth,time_control,wins,losses,draws
+"20261206-13:59:24","nodes","20261206-12:18:55-3bbf8b8-uci_server","20261206-12:18:55-baseline-uci_server",0.0,15.1,1500000,,"",246,246,508
+"20261206-14:25:51","depth","20261206-12:18:55-3bbf8b8-uci_server","20261206-12:18:55-baseline-uci_server",0.0,13.4,,6,"",195,195,610
+"20261206-14:35:23","time_control","20261206-12:18:55-3bbf8b8-uci_server","20261206-12:18:55-baseline-uci_server",5.2,16.2,,,"40/10",291,276,433
+"20261206-15:55:07","reference","20261206-12:18:55-3bbf8b8-uci_server","stockfish-elo-1550",55.7,21.0,,,"40/10",543,384,73
+"20261206-17:53:39","reference","20261206-12:18:55-3bbf8b8-uci_server","stockfish-elo-1750",-158.5,22.3,,,"40/10",235,662,103

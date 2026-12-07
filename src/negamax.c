@@ -1,4 +1,5 @@
 #include "negamax.h"
+#include "moves.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -479,20 +480,12 @@ static int generate_pawn_moves(Board *board, int side, Move *moves, int count) {
 }
 
 static int generate_knight_moves(Board *board, int side, Move *moves, int count) {
-    static const int rank_offsets[8] = {-2, -2, -1, -1, 1, 1, 2, 2};
-    static const int file_offsets[8] = {-1, 1, -2, 2, -2, 2, -1, 1};
     const PieceList *knights = &board->pieces[side_index(side)][KNIGHT];
 
     for (int i = 0; i < knights->count; i++) {
         int square = knights->squares[i];
-        int rank = square / BOARD_FILES;
-        int file = square % BOARD_FILES;
-        for (int offset = 0; offset < 8; offset++) {
-            int next_rank = rank + rank_offsets[offset];
-            int next_file = file + file_offsets[offset];
-            if (next_rank < 0 || next_rank >= BOARD_RANKS ||
-                next_file < 0 || next_file >= BOARD_FILES) continue;
-            int target = next_rank * BOARD_FILES + next_file;
+        for(int m=0; m<knight_move_counts[square]; m++){
+            int target = knight_moves[square][m];
             if (!square_is_occupied_by(board, target, side)) {
                 moves[count++] = (Move){square, target, 0};
             }
@@ -501,45 +494,47 @@ static int generate_knight_moves(Board *board, int side, Move *moves, int count)
     return count;
 }
 
-static int generate_sliding_moves(
-    Board *board,
-    int side,
-    int piece_type,
-    bool diagonal_only,
-    bool orthogonal_only,
+static int generate_sliding_ray_moves(
+    const PieceList *pieces,
+    const uint64_t ray_masks[BOARD_SQUARES][8],
+    int ray_count,
+    uint64_t own_pieces,
+    uint64_t occupied,
     Move *moves,
     int count
 ) {
-    static const int rank_offsets[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
-    static const int file_offsets[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
-    const PieceList *pieces =
-        &board->pieces[side_index(side)][piece_type];
+    static const bool ray_increases_square[8] = {
+        false, true, false, true, false, true, false, true
+    };
 
     for (int i = 0; i < pieces->count; i++) {
         int square = pieces->squares[i];
-        int rank = square / BOARD_FILES;
-        int file = square % BOARD_FILES;
-        for (int direction = 0; direction < 8; direction++) {
-            bool diagonal =
-                rank_offsets[direction] != 0 && file_offsets[direction] != 0;
-            if ((diagonal_only && !diagonal) ||
-                (orthogonal_only && diagonal)) continue;
+        for (int ray = 0; ray < ray_count; ray++) {
+            uint64_t ray_mask = ray_masks[square][ray];
+            uint64_t blockers = ray_mask & occupied;
+            uint64_t targets = ray_mask;
 
-            int next_rank = rank + rank_offsets[direction];
-            int next_file = file + file_offsets[direction];
-            while (next_rank >= 0 && next_rank < BOARD_RANKS &&
-                   next_file >= 0 && next_file < BOARD_FILES) {
-                int target = next_rank * BOARD_FILES + next_file;
-                if (!square_is_occupied(board, target)) {
-                    moves[count++] = (Move){square, target, 0};
+            if (blockers != 0) {
+                int blocker = ray_increases_square[ray]
+                    ? __builtin_ctzll(blockers)
+                    : 63 - __builtin_clzll(blockers);
+                if (ray_increases_square[ray]) {
+                    uint64_t prefix = blocker == 63
+                        ? UINT64_MAX
+                        : (UINT64_C(1) << (blocker + 1)) - 1;
+                    targets &= prefix;
                 } else {
-                    if (square_is_occupied_by(board, target, -side)) {
-                        moves[count++] = (Move){square, target, 0};
-                    }
-                    break;
+                    targets &= UINT64_MAX << blocker;
                 }
-                next_rank += rank_offsets[direction];
-                next_file += file_offsets[direction];
+            }
+
+            targets &= ~own_pieces;
+            while (targets != 0) {
+                int target = ray_increases_square[ray]
+                    ? __builtin_ctzll(targets)
+                    : 63 - __builtin_clzll(targets);
+                moves[count++] = (Move){square, target, 0};
+                targets ^= UINT64_C(1) << target;
             }
         }
     }
@@ -547,20 +542,29 @@ static int generate_sliding_moves(
 }
 
 static int generate_bishop_moves(Board *board, int side, Move *moves, int count) {
-    return generate_sliding_moves(
-        board, side, BISHOP, true, false, moves, count
+    uint64_t own_pieces = board->occupied[side_index(side)];
+    uint64_t occupied = board->occupied[0] | board->occupied[1];
+    const PieceList *bishops = &board->pieces[side_index(side)][BISHOP];
+    return generate_sliding_ray_moves(
+        bishops, bishop_ray_masks, 4, own_pieces, occupied, moves, count
     );
 }
 
 static int generate_rook_moves(Board *board, int side, Move *moves, int count) {
-    return generate_sliding_moves(
-        board, side, ROOK, false, true, moves, count
+    uint64_t own_pieces = board->occupied[side_index(side)];
+    uint64_t occupied = board->occupied[0] | board->occupied[1];
+    const PieceList *rooks = &board->pieces[side_index(side)][ROOK];
+    return generate_sliding_ray_moves(
+        rooks, rook_ray_masks, 4, own_pieces, occupied, moves, count
     );
 }
 
 static int generate_queen_moves(Board *board, int side, Move *moves, int count) {
-    return generate_sliding_moves(
-        board, side, QUEEN, false, false, moves, count
+    uint64_t own_pieces = board->occupied[side_index(side)];
+    uint64_t occupied = board->occupied[0] | board->occupied[1];
+    const PieceList *queens = &board->pieces[side_index(side)][QUEEN];
+    return generate_sliding_ray_moves(
+        queens, queen_ray_masks, 8, own_pieces, occupied, moves, count
     );
 }
 

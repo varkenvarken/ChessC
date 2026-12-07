@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 depth="${1:-8}"
-positions="${2:-benchmark.positions}"
+positions="${2:-benchmarks/benchmark.positions}"
 
 if ! command -v perf >/dev/null 2>&1; then
     echo "error: perf is not installed or is not available in PATH" >&2

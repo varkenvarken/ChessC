@@ -1,10 +1,12 @@
 CC ?= cc
+PYTHON ?= python3
 CPPFLAGS += -D_POSIX_C_SOURCE=200809L -Iinclude
 CFLAGS ?= -O2 -std=c11 -Wall -Wextra -Wpedantic
 LDLIBS += -pthread
 
 TARGET := build/uci_server
 SOURCES := src/uci_server.c src/negamax.c src/opening_book.c
+MOVE_HELPERS := helpers/moves_preamble.py helpers/knight_moves.py helpers/bishop_moves.py helpers/rook_moves.py helpers/queen_moves.py helpers/moves_postamble.py
 TEST_TARGETS := build/test_negamax build/test_uci_server
 BENCHMARK := build/benchmark
 
@@ -12,7 +14,17 @@ BENCHMARK := build/benchmark
 
 all: $(TARGET) build/opening_book.txt
 
-$(TARGET): $(SOURCES) include/chess_types.h include/negamax.h include/opening_book.h build/opening_book.txt
+include/moves.h: $(MOVE_HELPERS)
+	@set -e; tmp="$@.tmp"; trap 'rm -f "$$tmp"' EXIT; \
+	{ \
+		for helper in $(MOVE_HELPERS); do \
+			$(PYTHON) "$$helper"; \
+		done; \
+	} > "$$tmp"; \
+	mv "$$tmp" "$@"; \
+	trap - EXIT
+
+$(TARGET): $(SOURCES) include/chess_types.h include/negamax.h include/moves.h include/opening_book.h build/opening_book.txt
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $(SOURCES) $(LDLIBS)
 
@@ -20,7 +32,7 @@ build/opening_book.txt: src/opening_book.txt
 	mkdir -p build
 	cp $< $@
 
-build/test_negamax: tests/test_negamax.c src/negamax.c include/chess_types.h include/negamax.h
+build/test_negamax: tests/test_negamax.c src/negamax.c include/chess_types.h include/negamax.h include/moves.h
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_negamax.c $(LDLIBS)
 
@@ -28,7 +40,7 @@ build/test_uci_server: tests/test_uci_server.c src/uci_server.c src/opening_book
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_uci_server.c src/opening_book.c $(LDLIBS)
 
-$(BENCHMARK): src/benchmark.c src/negamax.c include/chess_types.h include/negamax.h
+$(BENCHMARK): src/benchmark.c src/negamax.c include/chess_types.h include/negamax.h include/moves.h
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ src/benchmark.c src/negamax.c $(LDLIBS)
 

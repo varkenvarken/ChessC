@@ -4,3 +4,7 @@ timestamp,tournament_type,engine_a,engine_b,relative_elo,elo_error,nodes,depth,t
 "20261206-14:35:23","time_control","20261206-12:18:55-3bbf8b8-uci_server","20261206-12:18:55-baseline-uci_server",5.2,16.2,,,"40/10",291,276,433
 "20261206-15:55:07","reference","20261206-12:18:55-3bbf8b8-uci_server","stockfish-elo-1550",55.7,21.0,,,"40/10",543,384,73
 "20261206-17:53:39","reference","20261206-12:18:55-3bbf8b8-uci_server","stockfish-elo-1750",-158.5,22.3,,,"40/10",235,662,103
+"20261207-10:00:11","nodes","20261206-12:18:55-baseline-uci_server","20261207-09:49:57-6a6a059-uci_server",0.0,15.1,1500000,,"",246,246,508
+"20261207-10:25:00","depth","20261206-12:18:55-baseline-uci_server","20261207-09:49:57-6a6a059-uci_server",0.0,13.4,,6,"",195,195,610
+"20261207-10:33:54","time_control","20261206-12:18:55-baseline-uci_server","20261207-09:49:57-6a6a059-uci_server",5.2,16.5,,,"40/10",301,286,413
+"20261207-11:02:49","reference","20261207-09:49:57-6a6a059-uci_server","stockfish-elo-1550",43.0,20.9,,,"40/10",528,405,67

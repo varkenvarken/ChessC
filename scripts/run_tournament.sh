@@ -89,6 +89,7 @@ if [[ "$mode" == reference ]]; then
 else
     engine_a_name=${archived_engines[-2]}
     engine_b_name=${archived_engines[-1]}
+    engine_b="$history_dir/$engine_b_name"
     engine_a_options=(option.OwnBook=false)
     engine_b_options=(option.OwnBook=false)
 fi

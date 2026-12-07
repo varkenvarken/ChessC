@@ -1,0 +1,307 @@
+[Event "?"]
+[Site "?"]
+[Date "2026.12.07"]
+[Round "1"]
+[White "20261206-12:18:55-baseline-uci_server"]
+[Black "20261207-09:49:57-6a6a059-uci_server"]
+[Result "*"]
+[FEN "rn1qkb1r/pb1n1p1p/1p2p1p1/2ppP3/3P1P2/2PB4/PP2N1PP/RNBQK2R w KQkq - 0 1"]
+[GameDuration "00:00:05"]
+[GameEndTime "2026-12-07T09:59:53.695 UTC"]
+[GameStartTime "2026-12-07T09:59:47.762 UTC"]
+[PlyCount "24"]
+[SetUp "1"]
+[Termination "unterminated"]
+[TimeControl "inf"]
+
+1. Bb5 {-0.70/6 0.20s} Bc6 {+1.05/7 0.22s} 2. Bxc6 {+0.95/7 0.22s}
+Nxc6 {-0.95/6 0.25s} 3. Qa4 {-1.05/6 0.22s} Rc8 {-1.25/6 0.19s}
+4. O-O {-1.05/6 0.30s} Rc7 {-1.70/6 0.25s} 5. Na3 {-0.70/6 0.23s}
+cxd4 {-1.60/6 0.30s} 6. Nb5 {-0.60/6 0.23s} d3 {+0.90/7 0.26s}
+7. Nxc7+ {+1.45/7 0.24s} Qxc7 {+1.10/7 0.28s} 8. Ng3 {+1.80/7 0.33s}
+b5 {-1.80/6 0.28s} 9. Qd1 {-0.65/6 0.27s} Bc5+ {-1.90/6 0.19s}
+10. Kh1 {+2.70/7 0.17s} d2 {-2.70/6 0.27s} 11. Bxd2 {+0.30/6 0.17s}
+O-O {-0.30/5 0.21s} 12. Qb3 {+0.30/6 0.26s} a6 {-2.50/6 0.25s, No result} *
+
+[Event "?"]
+[Site "?"]
+[Date "2026.12.07"]
+[Round "1"]
+[White "20261207-09:49:57-6a6a059-uci_server"]
+[Black "20261206-12:18:55-baseline-uci_server"]
+[Result "*"]
+[FEN "rn1qkb1r/pb1n1p1p/1p2p1p1/2ppP3/3P1P2/2PB4/PP2N1PP/RNBQK2R w KQkq - 0 1"]
+[GameDuration "00:00:05"]
+[GameEndTime "2026-12-07T09:59:53.695 UTC"]
+[GameStartTime "2026-12-07T09:59:47.762 UTC"]
+[PlyCount "23"]
+[SetUp "1"]
+[Termination "unterminated"]
+[TimeControl "inf"]
+
+1. Bb5 {-0.70/6 0.32s} Bc6 {+1.05/7 0.24s} 2. Bxc6 {+0.95/7 0.27s}
+Nxc6 {-0.95/6 0.26s} 3. Qa4 {-1.05/6 0.26s} Rc8 {-1.25/6 0.19s}
+4. O-O {-1.05/6 0.28s} Rc7 {-1.70/6 0.29s} 5. Na3 {-0.70/6 0.30s}
+cxd4 {-1.60/6 0.19s} 6. Nb5 {-0.60/6 0.28s} d3 {+0.90/7 0.30s}
+7. Nxc7+ {+1.45/7 0.25s} Qxc7 {+1.10/7 0.35s} 8. Ng3 {+1.80/7 0.21s}
+b5 {-1.80/6 0.26s} 9. Qd1 {-0.65/6 0.29s} Bc5+ {-1.90/6 0.27s}
+10. Kh1 {+2.70/7 0.25s} d2 {-2.70/6 0.17s} 11. Bxd2 {+0.30/6 0.15s}
+O-O {-0.30/5 0.25s} 12. Qb3 {+0.30/6 0.24s, No result} *
+
+[Event "?"]
+[Site "?"]
+[Date "2026.12.07"]
+[Round "2"]
+[White "20261206-12:18:55-baseline-uci_server"]
+[Black "20261207-09:49:57-6a6a059-uci_server"]
+[Result "*"]
+[FEN "r1bqkb1r/5pp1/p1n1pn1p/1ppp2B1/3P1P2/2PBPN2/PP1N2PP/R2QK2R w KQkq - 0 1"]
+[GameDuration "00:00:05"]
+[GameEndTime "2026-12-07T09:59:53.695 UTC"]
+[GameStartTime "2026-12-07T09:59:47.762 UTC"]
+[PlyCount "22"]
+[SetUp "1"]
+[Termination "unterminated"]
+[TimeControl "inf"]
+
+1. Bh4 {-0.50/6 0.32s} c4 {-1.20/6 0.28s} 2. Bc2 {-0.95/6 0.19s}
+Bd6 {-1.30/6 0.23s} 3. Ne5 {+1.30/5 0.31s} Bb7 {-1.15/6 0.33s}
+4. e4 {+1.15/5 0.29s} dxe4 {-0.45/6 0.23s} 5. Bxe4 {-1.20/6 0.31s}
+Bxe5 {-2.45/6 0.31s} 6. fxe5 {+0.10/6 0.22s} g5 {-0.20/7 0.30s}
+7. exf6 {+0.20/6 0.27s} gxh4 {+0.50/7 0.23s} 8. O-O {-0.50/6 0.29s}
+Qb6 {-2.00/6 0.28s} 9. Rf2 {-0.70/6 0.25s} Na5 {-1.95/6 0.24s}
+10. Bxb7 {+0.20/6 0.24s} Nxb7 {-2.45/6 0.18s} 11. Rf4 {+0.15/6 0.23s}
+h3 {-2.00/6 0.24s, No result} *
+
+[Event "?"]
+[Site "?"]
+[Date "2026.12.07"]
+[Round "2"]
+[White "20261207-09:49:57-6a6a059-uci_server"]
+[Black "20261206-12:18:55-baseline-uci_server"]
+[Result "*"]
+[FEN "r1bqkb1r/5pp1/p1n1pn1p/1ppp2B1/3P1P2/2PBPN2/PP1N2PP/R2QK2R w KQkq - 0 1"]
+[GameDuration "00:00:05"]
+[GameEndTime "2026-12-07T09:59:53.695 UTC"]
+[GameStartTime "2026-12-07T09:59:47.763 UTC"]
+[PlyCount "20"]
+[SetUp "1"]
+[Termination "unterminated"]
+[TimeControl "inf"]
+
+1. Bh4 {-0.50/6 0.32s} c4 {-1.20/6 0.28s} 2. Bc2 {-0.95/6 0.30s}
+Bd6 {-1.30/6 0.28s} 3. Ne5 {+1.30/5 0.20s} Bb7 {-1.15/6 0.23s}
+4. e4 {+1.15/5 0.37s} dxe4 {-0.45/6 0.25s} 5. Bxe4 {-1.20/6 0.37s}
+Bxe5 {-2.45/6 0.34s} 6. fxe5 {+0.10/6 0.30s} g5 {-0.20/7 0.28s}
+7. exf6 {+0.20/6 0.20s} gxh4 {+0.50/7 0.31s} 8. O-O {-0.50/6 0.29s}
+Qb6 {-2.00/6 0.32s} 9. Rf2 {-0.70/6 0.19s} Na5 {-1.95/6 0.33s}
+10. Bxb7 {+0.20/6 0.28s} Nxb7 {-2.45/6 0.26s, No result} *
+
+[Event "?"]
+[Site "?"]
+[Date "2026.12.07"]
+[Round "3"]
+[White "20261206-12:18:55-baseline-uci_server"]
+[Black "20261207-09:49:57-6a6a059-uci_server"]
+[Result "*"]
+[FEN "rn1q1rk1/p1p1bppp/1p2pn2/3p4/3P4/1P1BPQ2/PBP2PPP/RN3RK1 w - - 0 1"]
+[GameDuration "00:00:05"]
+[GameEndTime "2026-12-07T09:59:53.695 UTC"]
+[GameStartTime "2026-12-07T09:59:47.763 UTC"]
+[PlyCount "28"]
+[SetUp "1"]
+[Termination "unterminated"]
+[TimeControl "inf"]
+
+1. Qf4 {+2.00/5 0.29s} Nc6 {+1.15/5 0.22s} 2. Bc3 {+1.90/5 0.30s}
+Qd6 {-0.95/6 0.26s} 3. Qxd6 {-0.60/6 0.25s} Bxd6 {-0.35/6 0.27s}
+4. Nd2 {-1.05/6 0.26s} Nb4 {-0.25/6 0.18s} 5. e4 {+0.40/7 0.21s}
+Nxd3 {-0.40/6 0.14s} 6. cxd3 {+0.35/7 0.16s} Bf4 {-0.35/6 0.19s}
+7. Rae1 {+0.40/7 0.23s} Bxd2 {-0.40/6 0.25s} 8. Bxd2 {-0.65/8 0.26s}
+dxe4 {+0.65/7 0.14s} 9. dxe4 {-0.65/6 0.23s} Rad8 {+0.65/5 0.21s}
+10. Bc3 {-0.75/6 0.21s} Nh5 {-0.95/6 0.19s} 11. f4 {-0.45/6 0.21s}
+f5 {-1.35/6 0.17s} 12. e5 {-0.60/6 0.21s} Kf7 {+0.60/5 0.20s}
+13. b4 {-0.65/6 0.21s} b5 {+0.65/5 0.12s} 14. Rf3 {-0.35/6 0.14s}
+Rfe8 {+0.35/5 0.16s, No result} *
+
+[Event "?"]
+[Site "?"]
+[Date "2026.12.07"]
+[Round "3"]
+[White "20261207-09:49:57-6a6a059-uci_server"]
+[Black "20261206-12:18:55-baseline-uci_server"]
+[Result "*"]
+[FEN "rn1q1rk1/p1p1bppp/1p2pn2/3p4/3P4/1P1BPQ2/PBP2PPP/RN3RK1 w - - 0 1"]
+[GameDuration "00:00:05"]
+[GameEndTime "2026-12-07T09:59:53.695 UTC"]
+[GameStartTime "2026-12-07T09:59:47.771 UTC"]
+[PlyCount "30"]
+[SetUp "1"]
+[Termination "unterminated"]
+[TimeControl "inf"]
+
+1. Qf4 {+2.00/5 0.17s} Nc6 {+1.15/5 0.17s} 2. Bc3 {+1.90/5 0.18s}
+Qd6 {-0.95/6 0.29s} 3. Qxd6 {-0.60/6 0.24s} Bxd6 {-0.35/6 0.17s}
+4. Nd2 {-1.05/6 0.21s} Nb4 {-0.25/6 0.26s} 5. e4 {+0.40/7 0.27s}
+Nxd3 {-0.40/6 0.20s} 6. cxd3 {+0.35/7 0.15s} Bf4 {-0.35/6 0.21s}
+7. Rae1 {+0.40/7 0.24s} Bxd2 {-0.40/6 0.26s} 8. Bxd2 {-0.65/8 0.17s}
+dxe4 {+0.65/7 0.24s} 9. dxe4 {-0.65/6 0.13s} Rad8 {+0.65/5 0.13s}
+10. Bc3 {-0.75/6 0.18s} Nh5 {-0.95/6 0.22s} 11. f4 {-0.45/6 0.23s}
+f5 {-1.35/6 0.23s} 12. e5 {-0.60/6 0.12s} Kf7 {+0.60/5 0.18s}
+13. b4 {-0.65/6 0.21s} b5 {+0.65/5 0.21s} 14. Rf3 {-0.35/6 0.20s}
+Rfe8 {+0.35/5 0.12s} 15. Kf2 {-0.30/6 0.14s} a6 {+0.30/5 0.14s, No result} *
+
+[Event "?"]
+[Site "?"]
+[Date "2026.12.07"]
+[Round "4"]
+[White "20261206-12:18:55-baseline-uci_server"]
+[Black "20261207-09:49:57-6a6a059-uci_server"]
+[Result "*"]
+[FEN "r2qkbnr/1p1n2pp/p2p4/2pPp3/P3Ppb1/2NB1N2/1PPB1PPP/R2QK2R w KQkq - 0 1"]
+[GameDuration "00:00:05"]
+[GameEndTime "2026-12-07T09:59:53.695 UTC"]
+[GameStartTime "2026-12-07T09:59:47.771 UTC"]
+[PlyCount "25"]
+[SetUp "1"]
+[Termination "unterminated"]
+[TimeControl "inf"]
+
+1. a5 {-0.95/6 0.32s} Bh5 {-1.40/6 0.33s} 2. Be2 {-0.85/6 0.19s}
+Ngf6 {-1.60/6 0.29s} 3. O-O {-0.70/6 0.28s} Be7 {-1.60/6 0.19s}
+4. Ng5 {-0.85/6 0.23s} Bxe2 {+0.50/7 0.30s} 5. Nxe2 {-0.50/6 0.22s}
+Qc8 {-1.65/6 0.27s} 6. Nc3 {+1.65/5 0.26s} O-O {-1.65/6 0.18s}
+7. Ne6 {-0.85/6 0.19s} Re8 {-1.70/6 0.17s} 8. g3 {-1.00/6 0.29s}
+fxg3 {+1.00/7 0.27s} 9. fxg3 {-1.00/6 0.16s} h6 {-2.10/6 0.19s}
+10. g4 {-1.00/6 0.20s} Nh7 {-1.60/6 0.25s} 11. Rf5 {+1.60/5 0.20s}
+g6 {-1.55/6 0.25s} 12. Rf1 {-1.20/6 0.24s} Ng5 {-1.85/6 0.17s}
+13. Qe2 {-0.20/6 0.22s, No result} *
+
+[Event "?"]
+[Site "?"]
+[Date "2026.12.07"]
+[Round "4"]
+[White "20261207-09:49:57-6a6a059-uci_server"]
+[Black "20261206-12:18:55-baseline-uci_server"]
+[Result "*"]
+[FEN "r2qkbnr/1p1n2pp/p2p4/2pPp3/P3Ppb1/2NB1N2/1PPB1PPP/R2QK2R w KQkq - 0 1"]
+[GameDuration "00:00:05"]
+[GameEndTime "2026-12-07T09:59:53.695 UTC"]
+[GameStartTime "2026-12-07T09:59:47.772 UTC"]
+[PlyCount "25"]
+[SetUp "1"]
+[Termination "unterminated"]
+[TimeControl "inf"]
+
+1. a5 {-0.95/6 0.20s} Bh5 {-1.40/6 0.21s} 2. Be2 {-0.85/6 0.25s}
+Ngf6 {-1.60/6 0.20s} 3. O-O {-0.70/6 0.18s} Be7 {-1.60/6 0.32s}
+4. Ng5 {-0.85/6 0.17s} Bxe2 {+0.50/7 0.19s} 5. Nxe2 {-0.50/6 0.22s}
+Qc8 {-1.65/6 0.28s} 6. Nc3 {+1.65/5 0.29s} O-O {-1.65/6 0.27s}
+7. Ne6 {-0.85/6 0.27s} Re8 {-1.70/6 0.27s} 8. g3 {-1.00/6 0.21s}
+fxg3 {+1.00/7 0.23s} 9. fxg3 {-1.00/6 0.20s} h6 {-2.10/6 0.23s}
+10. g4 {-1.00/6 0.28s} Nh7 {-1.60/6 0.27s} 11. Rf5 {+1.60/5 0.18s}
+g6 {-1.55/6 0.25s} 12. Rf1 {-1.20/6 0.21s} Ng5 {-1.85/6 0.24s}
+13. Qe2 {-0.20/6 0.26s, No result} *
+
+[Event "?"]
+[Site "?"]
+[Date "2026.12.07"]
+[Round "5"]
+[White "20261206-12:18:55-baseline-uci_server"]
+[Black "20261207-09:49:57-6a6a059-uci_server"]
+[Result "*"]
+[FEN "r1bqk2r/pp1p1pb1/2n1pnp1/7p/2PNP3/2N1BP2/PP4PP/R2QKB1R w KQkq - 0 1"]
+[GameDuration "00:00:05"]
+[GameEndTime "2026-12-07T09:59:53.695 UTC"]
+[GameStartTime "2026-12-07T09:59:47.772 UTC"]
+[PlyCount "25"]
+[SetUp "1"]
+[Termination "unterminated"]
+[TimeControl "inf"]
+
+1. Nxc6 {+0.10/6 0.18s} bxc6 {-2.75/6 0.23s} 2. Qd4 {+2.75/5 0.24s}
+d6 {+0.80/5 0.28s} 3. Bg5 {-0.15/6 0.22s} e5 {-1.80/6 0.22s}
+4. Qd2 {-0.35/6 0.32s} Qc7 {-1.30/6 0.32s} 5. O-O-O {+1.30/5 0.21s}
+Nh7 {-1.65/6 0.31s} 6. Be3 {-0.05/6 0.20s} Bf8 {-1.65/6 0.17s}
+7. Be2 {+1.65/5 0.21s} Qa5 {+0.70/5 0.17s} 8. c5 {-0.65/6 0.28s}
+dxc5 {-0.90/6 0.28s} 9. Na4 {-1.45/6 0.24s} Qxd2+ {-0.90/6 0.37s}
+10. Kxd2 {+1.05/7 0.24s} Be6 {-1.05/6 0.17s} 11. Nxc5 {+1.05/5 0.17s}
+Bxc5 {-0.60/6 0.25s} 12. Bxc5 {+1.05/7 0.17s} Bxa2 {-1.05/6 0.22s}
+13. Bd6 {+1.05/5 0.18s, No result} *
+
+[Event "?"]
+[Site "?"]
+[Date "2026.12.07"]
+[Round "5"]
+[White "20261207-09:49:57-6a6a059-uci_server"]
+[Black "20261206-12:18:55-baseline-uci_server"]
+[Result "*"]
+[FEN "r1bqk2r/pp1p1pb1/2n1pnp1/7p/2PNP3/2N1BP2/PP4PP/R2QKB1R w KQkq - 0 1"]
+[GameDuration "00:00:05"]
+[GameEndTime "2026-12-07T09:59:53.695 UTC"]
+[GameStartTime "2026-12-07T09:59:47.773 UTC"]
+[PlyCount "22"]
+[SetUp "1"]
+[Termination "unterminated"]
+[TimeControl "inf"]
+
+1. Nxc6 {+0.10/6 0.29s} bxc6 {-2.75/6 0.24s} 2. Qd4 {+2.75/5 0.22s}
+d6 {+0.80/5 0.28s} 3. Bg5 {-0.15/6 0.36s} e5 {-1.80/6 0.34s}
+4. Qd2 {-0.35/6 0.19s} Qc7 {-1.30/6 0.32s} 5. O-O-O {+1.30/5 0.20s}
+Nh7 {-1.65/6 0.27s} 6. Be3 {-0.05/6 0.23s} Bf8 {-1.65/6 0.23s}
+7. Be2 {+1.65/5 0.21s} Qa5 {+0.70/5 0.19s} 8. c5 {-0.65/6 0.27s}
+dxc5 {-0.90/6 0.30s} 9. Na4 {-1.45/6 0.32s} Qxd2+ {-0.90/6 0.29s}
+10. Kxd2 {+1.05/7 0.20s} Be6 {-1.05/6 0.17s} 11. Nxc5 {+1.05/5 0.28s}
+Bxc5 {-0.60/6 0.28s, No result} *
+
+[Event "?"]
+[Site "?"]
+[Date "2026.12.07"]
+[Round "6"]
+[White "20261206-12:18:55-baseline-uci_server"]
+[Black "20261207-09:49:57-6a6a059-uci_server"]
+[Result "*"]
+[FEN "rn1qk2r/1bp1bppp/p2ppn2/8/1p1PPP2/2NB1N2/PPP1Q1PP/R1B2RK1 w kq - 0 1"]
+[GameDuration "00:00:05"]
+[GameEndTime "2026-12-07T09:59:53.695 UTC"]
+[GameStartTime "2026-12-07T09:59:47.773 UTC"]
+[PlyCount "24"]
+[SetUp "1"]
+[Termination "unterminated"]
+[TimeControl "inf"]
+
+1. Nd1 {-0.80/6 0.32s} Nbd7 {-1.40/6 0.29s} 2. c3 {-0.75/6 0.32s}
+c5 {-1.20/6 0.18s} 3. Nf2 {-0.90/6 0.29s} bxc3 {-1.00/6 0.28s}
+4. bxc3 {-0.95/6 0.18s} O-O {-1.15/6 0.26s} 5. Be3 {-1.10/6 0.28s}
+Bc6 {-1.15/6 0.20s} 6. c4 {-1.05/6 0.17s} Bb7 {-1.35/6 0.20s}
+7. d5 {-0.90/6 0.26s} e5 {-1.85/6 0.26s} 8. fxe5 {-0.80/6 0.25s}
+dxe5 {-2.45/6 0.16s} 9. Rab1 {+2.45/5 0.16s} Bc8 {-2.25/6 0.26s}
+10. Bg5 {-0.70/6 0.24s} Nh5 {-1.65/6 0.28s} 11. g4 {+0.05/6 0.25s}
+Bxg5 {+0.85/7 0.18s} 12. gxh5 {-0.85/6 0.27s} Be7 {-1.55/6 0.24s, No result} *
+
+[Event "?"]
+[Site "?"]
+[Date "2026.12.07"]
+[Round "6"]
+[White "20261207-09:49:57-6a6a059-uci_server"]
+[Black "20261206-12:18:55-baseline-uci_server"]
+[Result "*"]
+[FEN "rn1qk2r/1bp1bppp/p2ppn2/8/1p1PPP2/2NB1N2/PPP1Q1PP/R1B2RK1 w kq - 0 1"]
+[GameDuration "00:00:05"]
+[GameEndTime "2026-12-07T09:59:53.695 UTC"]
+[GameStartTime "2026-12-07T09:59:47.774 UTC"]
+[PlyCount "25"]
+[SetUp "1"]
+[Termination "unterminated"]
+[TimeControl "inf"]
+
+1. Nd1 {-0.80/6 0.31s} Nbd7 {-1.40/6 0.22s} 2. c3 {-0.75/6 0.30s}
+c5 {-1.20/6 0.17s} 3. Nf2 {-0.90/6 0.29s} bxc3 {-1.00/6 0.29s}
+4. bxc3 {-0.95/6 0.18s} O-O {-1.15/6 0.15s} 5. Be3 {-1.10/6 0.21s}
+Bc6 {-1.15/6 0.20s} 6. c4 {-1.05/6 0.28s} Bb7 {-1.35/6 0.20s}
+7. d5 {-0.90/6 0.20s} e5 {-1.85/6 0.23s} 8. fxe5 {-0.80/6 0.17s}
+dxe5 {-2.45/6 0.20s} 9. Rab1 {+2.45/5 0.16s} Bc8 {-2.25/6 0.26s}
+10. Bg5 {-0.70/6 0.27s} Nh5 {-1.65/6 0.20s} 11. g4 {+0.05/6 0.15s}
+Bxg5 {+0.85/7 0.27s} 12. gxh5 {-0.85/6 0.25s} Be7 {-1.55/6 0.23s}
+13. h6 {-0.75/6 0.25s, No result} *
+

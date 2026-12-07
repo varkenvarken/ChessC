@@ -419,143 +419,186 @@ static void add_castling_move(
         }
     }
 
-    if (*move_count < MAX_MOVES) {
-        moves[(*move_count)++] = (Move){king_start, king_destination, 0};
-    }
+    moves[(*move_count)++] = (Move){king_start, king_destination, 0};
 }
 
-static int generate_pseudo_legal_moves(Board *board, Move *out) {
-    int count = 0;
-    int side_to_move = board->side_to_move;
-    const PieceList *side_pieces = board->pieces[side_index(side_to_move)];
-    for (int piece_type = PAWN; piece_type <= KING; piece_type++) {
-        const PieceList *list = &side_pieces[piece_type];
-        for (int piece_index = 0; piece_index < list->count; piece_index++) {
-            int square = list->squares[piece_index];
-            int rank = square / BOARD_FILES;
-            int file = square % BOARD_FILES;
+static int add_promotion_moves(Move *moves, int count, int from, int to) {
+    static const char promotions[PROMOTION_MOVE_COUNT] = {'q', 'r', 'b', 'n'};
+    for (int promotion = 0; promotion < PROMOTION_MOVE_COUNT; promotion++) {
+        moves[count++] = (Move){from, to, promotions[promotion]};
+    }
+    return count;
+}
 
-            if (piece_type == PAWN) {
-                int next_rank = rank + side_to_move;
-                if (next_rank < 0 || next_rank >= BOARD_RANKS) continue;
+static int generate_pawn_moves(Board *board, int side, Move *moves, int count) {
+    const PieceList *pawns = &board->pieces[side_index(side)][PAWN];
+    int start_rank = side == WHITE ? WHITE_PAWN_START_RANK : BLACK_PAWN_START_RANK;
+    int promotion_rank =
+        side == WHITE ? WHITE_PROMOTION_RANK : BLACK_PROMOTION_RANK;
 
-                int forward_square = next_rank * BOARD_FILES + file;
-                if (!square_is_occupied(board, forward_square)) {
-                    if ((side_to_move == WHITE &&
-                         next_rank == WHITE_PROMOTION_RANK) ||
-                        (side_to_move == BLACK &&
-                         next_rank == BLACK_PROMOTION_RANK)) {
-                        const char promotions[PROMOTION_MOVE_COUNT] =
-                            {'q', 'r', 'b', 'n'};
-                        for (int promotion = 0;
-                             promotion < PROMOTION_MOVE_COUNT &&
-                             count < MAX_MOVES; promotion++) {
-                            out[count++] = (Move){
-                                square, forward_square, promotions[promotion]
-                            };
-                        }
-                    } else if (count < MAX_MOVES) {
-                        out[count++] = (Move){square, forward_square, 0};
-                        int start_rank = side_to_move == WHITE
-                            ? WHITE_PAWN_START_RANK : BLACK_PAWN_START_RANK;
-                        int double_forward_square =
-                            (rank + 2 * side_to_move) * BOARD_FILES + file;
-                        if (rank == start_rank &&
-                            !square_is_occupied(board, double_forward_square) &&
-                            count < MAX_MOVES) {
-                            out[count++] =
-                                (Move){square, double_forward_square, 0};
-                        }
-                    }
-                }
+    for (int i = 0; i < pawns->count; i++) {
+        int square = pawns->squares[i];
+        int rank = square / BOARD_FILES;
+        int file = square % BOARD_FILES;
+        int next_rank = rank + side;
+        if (next_rank < 0 || next_rank >= BOARD_RANKS) continue;
 
-                for (int file_offset = -1; file_offset <= 1;
-                     file_offset += 2) {
-                    int capture_file = file + file_offset;
-                    if (capture_file < 0 || capture_file >= BOARD_FILES) continue;
-                    int capture_square = next_rank * BOARD_FILES + capture_file;
-                    bool capture = square_is_occupied_by(
-                        board, capture_square, -side_to_move
-                    );
-                    bool en_passant = !square_is_occupied(board, capture_square) &&
-                        capture_square == board->en_passant_square &&
-                        board->sq[capture_square -
-                                  side_to_move * BOARD_FILES] ==
-                            -side_to_move * PAWN;
-                    if (!capture && !en_passant) continue;
-
-                    bool promotes = side_to_move == WHITE
-                        ? next_rank == WHITE_PROMOTION_RANK
-                        : next_rank == BLACK_PROMOTION_RANK;
-                    if (promotes) {
-                        const char promotions[PROMOTION_MOVE_COUNT] =
-                            {'q', 'r', 'b', 'n'};
-                        for (int promotion = 0;
-                             promotion < PROMOTION_MOVE_COUNT &&
-                             count < MAX_MOVES; promotion++) {
-                            out[count++] = (Move){
-                                square, capture_square, promotions[promotion]
-                            };
-                        }
-                    } else if (count < MAX_MOVES) {
-                        out[count++] = (Move){square, capture_square, 0};
-                    }
-                }
-            } else if (piece_type == KNIGHT) {
-                static const int rank_offsets[8] = {-2, -2, -1, -1, 1, 1, 2, 2};
-                static const int file_offsets[8] = {-1, 1, -2, 2, -2, 2, -1, 1};
-                for (int offset = 0; offset < 8; offset++) {
-                    int next_rank = rank + rank_offsets[offset];
-                    int next_file = file + file_offsets[offset];
-                    if (next_rank < 0 || next_rank >= BOARD_RANKS ||
-                        next_file < 0 || next_file >= BOARD_FILES) continue;
-                    int target = next_rank * BOARD_FILES + next_file;
-                    if (!square_is_occupied_by(board, target, side_to_move) &&
-                        count < MAX_MOVES) {
-                        out[count++] = (Move){square, target, 0};
-                    }
-                }
+        int forward_square = next_rank * BOARD_FILES + file;
+        if (!square_is_occupied(board, forward_square)) {
+            if (next_rank == promotion_rank) {
+                count = add_promotion_moves(moves, count, square, forward_square);
             } else {
-                static const int rank_offsets[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
-                static const int file_offsets[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
-                bool sliding =
-                    piece_type == BISHOP || piece_type == ROOK ||
-                    piece_type == QUEEN;
-                for (int offset = 0; offset < 8; offset++) {
-                    bool diagonal =
-                        rank_offsets[offset] != 0 && file_offsets[offset] != 0;
-                    if ((piece_type == BISHOP && !diagonal) ||
-                        (piece_type == ROOK && diagonal)) continue;
-                    int next_rank = rank + rank_offsets[offset];
-                    int next_file = file + file_offsets[offset];
-                    while (next_rank >= 0 && next_rank < BOARD_RANKS &&
-                           next_file >= 0 && next_file < BOARD_FILES) {
-                        int target = next_rank * BOARD_FILES + next_file;
-                        if (!square_is_occupied(board, target)) {
-                            if (count < MAX_MOVES) {
-                                out[count++] = (Move){square, target, 0};
-                            }
-                        } else {
-                            if (square_is_occupied_by(
-                                    board, target, -side_to_move) &&
-                                count < MAX_MOVES) {
-                                out[count++] = (Move){square, target, 0};
-                            }
-                            break;
-                        }
-                        if (!sliding) break;
-                        next_rank += rank_offsets[offset];
-                        next_file += file_offsets[offset];
-                    }
+                moves[count++] = (Move){square, forward_square, 0};
+                int double_forward_square =
+                    (rank + 2 * side) * BOARD_FILES + file;
+                if (rank == start_rank &&
+                    !square_is_occupied(board, double_forward_square)) {
+                    moves[count++] = (Move){square, double_forward_square, 0};
                 }
-                if (piece_type == KING) {
-                    add_castling_move(board, side_to_move, true, out, &count);
-                    add_castling_move(board, side_to_move, false, out, &count);
-                }
+            }
+        }
+
+        for (int file_offset = -1; file_offset <= 1; file_offset += 2) {
+            int capture_file = file + file_offset;
+            if (capture_file < 0 || capture_file >= BOARD_FILES) continue;
+            int capture_square = next_rank * BOARD_FILES + capture_file;
+            bool capture = square_is_occupied_by(board, capture_square, -side);
+            bool en_passant = !square_is_occupied(board, capture_square) &&
+                capture_square == board->en_passant_square &&
+                board->sq[capture_square - side * BOARD_FILES] == -side * PAWN;
+            if (!capture && !en_passant) continue;
+
+            if (next_rank == promotion_rank) {
+                count = add_promotion_moves(moves, count, square, capture_square);
+            } else {
+                moves[count++] = (Move){square, capture_square, 0};
             }
         }
     }
     return count;
+}
+
+static int generate_knight_moves(Board *board, int side, Move *moves, int count) {
+    static const int rank_offsets[8] = {-2, -2, -1, -1, 1, 1, 2, 2};
+    static const int file_offsets[8] = {-1, 1, -2, 2, -2, 2, -1, 1};
+    const PieceList *knights = &board->pieces[side_index(side)][KNIGHT];
+
+    for (int i = 0; i < knights->count; i++) {
+        int square = knights->squares[i];
+        int rank = square / BOARD_FILES;
+        int file = square % BOARD_FILES;
+        for (int offset = 0; offset < 8; offset++) {
+            int next_rank = rank + rank_offsets[offset];
+            int next_file = file + file_offsets[offset];
+            if (next_rank < 0 || next_rank >= BOARD_RANKS ||
+                next_file < 0 || next_file >= BOARD_FILES) continue;
+            int target = next_rank * BOARD_FILES + next_file;
+            if (!square_is_occupied_by(board, target, side)) {
+                moves[count++] = (Move){square, target, 0};
+            }
+        }
+    }
+    return count;
+}
+
+static int generate_sliding_moves(
+    Board *board,
+    int side,
+    int piece_type,
+    bool diagonal_only,
+    bool orthogonal_only,
+    Move *moves,
+    int count
+) {
+    static const int rank_offsets[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
+    static const int file_offsets[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
+    const PieceList *pieces =
+        &board->pieces[side_index(side)][piece_type];
+
+    for (int i = 0; i < pieces->count; i++) {
+        int square = pieces->squares[i];
+        int rank = square / BOARD_FILES;
+        int file = square % BOARD_FILES;
+        for (int direction = 0; direction < 8; direction++) {
+            bool diagonal =
+                rank_offsets[direction] != 0 && file_offsets[direction] != 0;
+            if ((diagonal_only && !diagonal) ||
+                (orthogonal_only && diagonal)) continue;
+
+            int next_rank = rank + rank_offsets[direction];
+            int next_file = file + file_offsets[direction];
+            while (next_rank >= 0 && next_rank < BOARD_RANKS &&
+                   next_file >= 0 && next_file < BOARD_FILES) {
+                int target = next_rank * BOARD_FILES + next_file;
+                if (!square_is_occupied(board, target)) {
+                    moves[count++] = (Move){square, target, 0};
+                } else {
+                    if (square_is_occupied_by(board, target, -side)) {
+                        moves[count++] = (Move){square, target, 0};
+                    }
+                    break;
+                }
+                next_rank += rank_offsets[direction];
+                next_file += file_offsets[direction];
+            }
+        }
+    }
+    return count;
+}
+
+static int generate_bishop_moves(Board *board, int side, Move *moves, int count) {
+    return generate_sliding_moves(
+        board, side, BISHOP, true, false, moves, count
+    );
+}
+
+static int generate_rook_moves(Board *board, int side, Move *moves, int count) {
+    return generate_sliding_moves(
+        board, side, ROOK, false, true, moves, count
+    );
+}
+
+static int generate_queen_moves(Board *board, int side, Move *moves, int count) {
+    return generate_sliding_moves(
+        board, side, QUEEN, false, false, moves, count
+    );
+}
+
+static int generate_king_moves(Board *board, int side, Move *moves, int count) {
+    static const int rank_offsets[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
+    static const int file_offsets[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
+    const PieceList *kings = &board->pieces[side_index(side)][KING];
+
+    for (int i = 0; i < kings->count; i++) {
+        int square = kings->squares[i];
+        int rank = square / BOARD_FILES;
+        int file = square % BOARD_FILES;
+        for (int direction = 0; direction < 8; direction++) {
+            int next_rank = rank + rank_offsets[direction];
+            int next_file = file + file_offsets[direction];
+            if (next_rank < 0 || next_rank >= BOARD_RANKS ||
+                next_file < 0 || next_file >= BOARD_FILES) continue;
+            int target = next_rank * BOARD_FILES + next_file;
+            if (!square_is_occupied_by(board, target, side)) {
+                moves[count++] = (Move){square, target, 0};
+            }
+        }
+    }
+
+    add_castling_move(board, side, true, moves, &count);
+    add_castling_move(board, side, false, moves, &count);
+    return count;
+}
+
+static int generate_pseudo_legal_moves(Board *board, Move *out) {
+    int side = board->side_to_move;
+    int count = 0;
+    count = generate_pawn_moves(board, side, out, count);
+    count = generate_knight_moves(board, side, out, count);
+    count = generate_bishop_moves(board, side, out, count);
+    count = generate_rook_moves(board, side, out, count);
+    count = generate_queen_moves(board, side, out, count);
+    return generate_king_moves(board, side, out, count);
 }
 
 static void clear_rook_castling_right(int *castling_rights, int square) {

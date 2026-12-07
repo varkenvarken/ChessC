@@ -9,7 +9,7 @@
 #define MAX_CMD_LEN 8192
 #define MAX_MOVE_LEN 16
 #define MAX_GAME_MOVES 1024
-#define MAX_MOVES 256
+#define MAX_MOVES 400
 #define INF_SCORE 100000
 #define MATE_SCORE 90000
 

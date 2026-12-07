@@ -294,10 +294,9 @@ static bool is_square_attacked_direct(
     int square,
     int attacking_side
 ) {
-    static const int knight_rank_offsets[8] = {-2, -2, -1, -1, 1, 1, 2, 2};
-    static const int knight_file_offsets[8] = {-1, 1, -2, 2, -2, 2, -1, 1};
-    static const int direction_rank_offsets[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
-    static const int direction_file_offsets[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
+    static const bool ray_increases_square[8] = {
+        false, true, false, true, false, true, false, true
+    };
 
     if (square < 0 || square >= BOARD_SQUARES) return false;
 
@@ -305,53 +304,45 @@ static bool is_square_attacked_direct(
     int file = square % BOARD_FILES;
     int pawn_rank = rank - attacking_side;
     if (pawn_rank >= 0 && pawn_rank < BOARD_RANKS) {
-        for (int file_offset = -1; file_offset <= 1; file_offset += 2) {
-            int pawn_file = file + file_offset;
-            if (pawn_file >= 0 && pawn_file < BOARD_FILES &&
-                board->sq[pawn_rank * BOARD_FILES + pawn_file] ==
-                    attacking_side * PAWN) {
-                return true;
-            }
+        if (file > 0 &&
+            board->sq[pawn_rank * BOARD_FILES + file - 1] ==
+                attacking_side * PAWN) {
+            return true;
         }
-    }
-
-    for (int offset = 0; offset < 8; offset++) {
-        int attacker_rank = rank + knight_rank_offsets[offset];
-        int attacker_file = file + knight_file_offsets[offset];
-        if (attacker_rank >= 0 && attacker_rank < BOARD_RANKS &&
-            attacker_file >= 0 && attacker_file < BOARD_FILES &&
-            board->sq[attacker_rank * BOARD_FILES + attacker_file] ==
-                attacking_side * KNIGHT) {
+        if (file + 1 < BOARD_FILES &&
+            board->sq[pawn_rank * BOARD_FILES + file + 1] ==
+                attacking_side * PAWN) {
             return true;
         }
     }
 
-    for (int direction = 0; direction < 8; direction++) {
-        int rank_step = direction_rank_offsets[direction];
-        int file_step = direction_file_offsets[direction];
-        bool diagonal = rank_step != 0 && file_step != 0;
-        int attacker_rank = rank + rank_step;
-        int attacker_file = file + file_step;
-        int distance = 1;
-        while (attacker_rank >= 0 && attacker_rank < BOARD_RANKS &&
-               attacker_file >= 0 && attacker_file < BOARD_FILES) {
-            int piece = board->sq[attacker_rank * BOARD_FILES + attacker_file];
-            if (piece != EMPTY) {
-                int piece_type = piece > EMPTY ? piece : -piece;
-                bool attacking_piece =
-                    (piece > EMPTY ? WHITE : BLACK) == attacking_side;
-                if (attacking_piece &&
-                    (piece_type == QUEEN ||
-                     (diagonal && piece_type == BISHOP) ||
-                     (!diagonal && piece_type == ROOK) ||
-                     (distance == 1 && piece_type == KING))) {
-                    return true;
-                }
-                break;
-            }
-            attacker_rank += rank_step;
-            attacker_file += file_step;
-            distance++;
+    for (int i = 0; i < knight_move_counts[square]; i++) {
+        int attacker = knight_moves[square][i];
+        if (board->sq[attacker] == attacking_side * KNIGHT) {
+            return true;
+        }
+    }
+
+    uint64_t occupied = board->occupied[0] | board->occupied[1];
+    for (int ray = 0; ray < 8; ray++) {
+        uint64_t blockers = queen_ray_masks[square][ray] & occupied;
+        if (blockers == 0) continue;
+
+        int blocker = ray_increases_square[ray]
+            ? __builtin_ctzll(blockers)
+            : 63 - __builtin_clzll(blockers);
+        int piece = board->sq[blocker];
+        int distance = blocker - square;
+        if (distance < 0) distance = -distance;
+        bool diagonal = ray < 4;
+        bool adjacent = diagonal
+            ? distance == 7 || distance == 9
+            : distance == 1 || distance == BOARD_FILES;
+        if (piece == attacking_side * QUEEN ||
+            (diagonal && piece == attacking_side * BISHOP) ||
+            (!diagonal && piece == attacking_side * ROOK) ||
+            (adjacent && piece == attacking_side * KING)) {
+            return true;
         }
     }
     return false;

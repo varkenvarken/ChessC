@@ -121,6 +121,12 @@ static int char_to_piece(char c) {
     }
 }
 
+/*
+ * Build the board's square array and piece indexes from the first four FEN
+ * fields. The piece placement is loaded through set_piece so occupancy,
+ * sorted piece lists, and attack-cache invalidation stay consistent; the
+ * evaluation is then initialized once the position metadata is known.
+ */
 static void board_from_fen(Board *board, const char *fen) {
     memset(board, 0, sizeof(*board));
     board->side_to_move = WHITE;
@@ -225,6 +231,11 @@ static void mark_attack(Board *board, int side, int rank, int file) {
     }
 }
 
+/*
+ * Construct one side's attack bitboard and cache it. Sliding pieces mark
+ * every square through the first occupied square, since defended friendly
+ * blockers and capturable enemy blockers are both attacked.
+ */
 static void calculate_attacks(Board *board, int side) {
     static const int knight_rank_offsets[8] = {-2, -2, -1, -1, 1, 1, 2, 2};
     static const int knight_file_offsets[8] = {-1, 1, -2, 2, -2, 2, -1, 1};
@@ -289,6 +300,11 @@ static bool is_square_attacked(Board *board, int square, int attacking_side) {
             (UINT64_C(1) << square)) != 0;
 }
 
+/*
+ * Test attacks without building the cached attack map. For each precomputed
+ * ray, the nearest occupied square is selected with a bit scan; only that
+ * blocker can attack along the ray, with adjacent kings handled separately.
+ */
 static bool is_square_attacked_direct(
     const Board *board,
     int square,
@@ -358,6 +374,11 @@ static bool square_is_occupied_by(const Board *board, int square, int side) {
             (UINT64_C(1) << square)) != 0;
 }
 
+/*
+ * Add a castle only when its right and original king/rook are present, the
+ * intervening squares are empty, and the king's start-through-destination
+ * squares are unattacked.
+ */
 static void add_castling_move(
     Board *board,
     int side,
@@ -422,6 +443,11 @@ static int add_promotion_moves(Move *moves, int count, int from, int to) {
     return count;
 }
 
+/*
+ * Generate pawn pushes, double pushes, captures, en passant, and promotions.
+ * The en-passant target is accepted only when the expected opposing pawn is
+ * still on the square it would have occupied after its double push.
+ */
 static int generate_pawn_moves(Board *board, int side, Move *moves, int count) {
     const PieceList *pawns = &board->pieces[side_index(side)][PAWN];
     int start_rank = side == WHITE ? WHITE_PAWN_START_RANK : BLACK_PAWN_START_RANK;
@@ -485,6 +511,11 @@ static int generate_knight_moves(Board *board, int side, Move *moves, int count)
     return count;
 }
 
+/*
+ * Generate sliding-piece destinations by clipping each precomputed ray at
+ * its nearest blocker. The blocker square remains a destination (unless it
+ * contains a friendly piece), while every square beyond it is excluded.
+ */
 static int generate_sliding_ray_moves(
     const PieceList *pieces,
     const uint64_t ray_masks[BOARD_SQUARES][8],
@@ -585,6 +616,11 @@ static int generate_king_moves(Board *board, int side, Move *moves, int count) {
     return count;
 }
 
+/*
+ * Assemble pseudo-legal moves in piece-type order. These generators reject
+ * friendly-occupied destinations, but check legality is deferred until a
+ * candidate is made and the moving side's king is tested.
+ */
 static int generate_pseudo_legal_moves(Board *board, Move *out) {
     int side = board->side_to_move;
     int count = 0;
@@ -635,6 +671,11 @@ static void move_castling_rook(Board *board, Move move, int side, bool undo) {
     move_piece(board, source, destination);
 }
 
+/*
+ * Apply a pseudo-legal move and return everything needed to restore the
+ * position. Board contents and evaluation are updated incrementally; compact
+ * state (including caches) is snapshotted so search can undo exactly.
+ */
 static UndoInfo make_move(Board *board, Move move) {
     int moving_piece = board->sq[move.from];
     int moving_side = board->side_to_move;
@@ -725,6 +766,11 @@ static UndoInfo make_move(Board *board, Move move) {
     return undo;
 }
 
+/*
+ * Restore a position changed by make_move. Rather than reverse every
+ * incremental evaluation and metadata update, restore the saved state after
+ * putting the moved, promoted, castling, and captured pieces back in place.
+ */
 static void unmake_move(Board *board, UndoInfo undo) {
     if (!undo.valid) return;
     board->side_to_move = undo.prev_stm;
@@ -775,6 +821,10 @@ static char piece_to_char(int piece) {
     return symbol;
 }
 
+/*
+ * Reconstruct the requested game position from its start FEN and UCI move
+ * list, then render the resulting squares as an ASCII board.
+ */
 void print_board_ascii(const GameState *game) {
     Board board;
     board_from_fen(&board, game->use_startpos ? START_FEN : game->start_fen);
@@ -894,6 +944,11 @@ static const int8_t king_endgame_table[BOARD_SQUARES] = {
         -50,-30,-30,-30,-30,-30,-30,-50
 };
 
+/*
+ * Apply or remove one piece's material and piece-square contribution from
+ * the incremental score. Kings' positional values are added during
+ * evaluation because their table depends on the current game phase.
+ */
 static void change_eval_piece(Board *board, int piece, int square, int delta) {
     if (piece == EMPTY) return;
 
@@ -917,6 +972,10 @@ static void change_eval_piece(Board *board, int piece, int square, int delta) {
     }
 }
 
+/*
+ * Treat positions without queens as endgames; with queens present, remain in
+ * the middlegame if either side also has a rook or at least two minor pieces.
+ */
 static bool eval_is_endgame(const EvalState *eval) {
     if (eval->queen_counts[0] == 0 && eval->queen_counts[1] == 0) {
         return true;
@@ -930,6 +989,11 @@ static bool eval_is_endgame(const EvalState *eval) {
     return true;
 }
 
+/*
+ * Rebuild evaluation state from the board after position loading. Material,
+ * non-king piece-square values, and piece counts are accumulated once, and
+ * the phase flag is derived from those counts.
+ */
 static void initialize_eval_state(Board *board) {
     memset(&board->eval, 0, sizeof(board->eval));
     for (int side = 0; side < 2; side++) {
@@ -943,6 +1007,11 @@ static void initialize_eval_state(Board *board) {
     board->eval.endgame = eval_is_endgame(&board->eval);
 }
 
+/*
+ * Return the cached material/PST score from the side-to-move perspective.
+ * King placement is added here using the middlegame or endgame table selected
+ * by the current phase.
+ */
 static int evaluate_stm(const Board *board) {
     int score = board->eval.score * board->side_to_move;
     for (int side = 0; side < 2; side++) {
@@ -974,6 +1043,11 @@ static uint64_t monotonic_time_ns(void) {
            (uint64_t)ts.tv_nsec;
 }
 
+/*
+ * Prioritize the previous principal-variation move, then captures using a
+ * victim-value-weighted score with an attacker-cost penalty. Insertion sort
+ * is adequate for the small per-position move list and keeps moves in place.
+ */
 static void order_moves(const Board *board, Move *moves, int count, Move pv_move) {
     int scores[MAX_MOVES];
     for (int i = 0; i < count; i++) {
@@ -1003,6 +1077,12 @@ static void order_moves(const Board *board, Move *moves, int count, Move pv_move
     }
 }
 
+/*
+ * Search a position from the side-to-move perspective using negamax and
+ * alpha-beta bounds. Moves are generated pseudo-legally and filtered by
+ * making them and checking the king; terminal checkmates include ply distance
+ * so the search prefers faster wins and delays losses.
+ */
 static int negamax(
     Board *board,
     int depth,
@@ -1085,6 +1165,12 @@ static int negamax(
     return best_score;
 }
 
+/*
+ * Search every legal root move at one depth, ordering the prior iteration's
+ * best move first. Alpha-beta bounds are shared across root moves; results
+ * are returned only after the iteration completes, allowing callers to keep
+ * the last fully searched move if this iteration is interrupted.
+ */
 static void search_root_iteration(
     Board *board,
     int depth,
@@ -1164,6 +1250,13 @@ static void search_root_iteration(
     *beta = current_beta;
 }
 
+/*
+ * Rebuild the current game position, find a legal fallback, then deepen the
+ * root search one ply at a time. Only completed iterations replace the
+ * reported best move, so stop requests or node limits cannot discard a
+ * usable result; optional UCI info and metrics use the accumulated node/time
+ * counters.
+ */
 void search_best_move_with_metrics(
     const GameState *game,
     const SearchLimits *limits,

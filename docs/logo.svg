@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="107 107 298 298" width="100%" height="100%">
+  <defs>
+    <linearGradient id="tealFacet" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#119da4" />
+      <stop offset="100%" stop-color="#1ecbe1" />
+    </linearGradient>
+    <linearGradient id="darkBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1b2a" />
+      <stop offset="100%" stop-color="#09131f" />
+    </linearGradient>
+  </defs>
+
+  
+ 
+  <rect x="108" y="108" width="296" height="296" fill="none" stroke="#294666" stroke-width="2" />
+
+  
+  <g id="checkerboard">
+    
+    <rect x="112" y="112" width="72" height="72" fill="#284869" />
+    <rect x="184" y="112" width="72" height="72" fill="#12253b" />
+    <rect x="256" y="112" width="72" height="72" fill="#2d5075" />
+    <rect x="328" y="112" width="72" height="72" fill="#112236" />
+
+    
+    <rect x="112" y="184" width="72" height="72" fill="#112236" />
+    <rect x="184" y="184" width="72" height="72" fill="#244160" />
+    <rect x="256" y="184" width="72" height="72" fill="#13273e" />
+    <rect x="328" y="184" width="72" height="72" fill="#264566" />
+
+    
+    <rect x="112" y="256" width="72" height="72" fill="#2b4d70" />
+    <rect x="184" y="256" width="72" height="72" fill="#13273e" />
+    <rect x="256" y="256" width="72" height="72" fill="#254363" />
+    <rect x="328" y="256" width="72" height="72" fill="#112236" />
+
+    
+    <rect x="112" y="328" width="72" height="72" fill="#112236" />
+    <rect x="184" y="328" width="72" height="72" fill="#264566" />
+    <rect x="256" y="328" width="72" height="72" fill="#12253b" />
+    <rect x="328" y="328" width="72" height="72" fill="#2c4e73" />
+  </g>
+
+  
+  <g id="neural-network" stroke-linecap="round">
+    
+    <g stroke="#3d668f" stroke-width="2.2">
+      <line x1="256" y1="196" x2="212" y2="222" />
+      <line x1="256" y1="196" x2="236" y2="234" />
+      <line x1="256" y1="196" x2="256" y2="224" />
+      <line x1="256" y1="196" x2="276" y2="234" />
+      <line x1="256" y1="196" x2="310" y2="218" />
+
+      <line x1="212" y1="222" x2="204" y2="256" />
+      <line x1="212" y1="222" x2="236" y2="234" />
+      <line x1="212" y1="222" x2="236" y2="278" />
+
+      <line x1="204" y1="256" x2="212" y2="290" />
+      <line x1="204" y1="256" x2="236" y2="234" />
+      <line x1="204" y1="256" x2="236" y2="278" />
+
+      <line x1="212" y1="290" x2="236" y2="278" />
+      <line x1="212" y1="290" x2="256" y2="316" />
+
+      <line x1="256" y1="316" x2="236" y2="278" />
+      <line x1="256" y1="316" x2="256" y2="288" />
+      <line x1="256" y1="316" x2="276" y2="278" />
+      <line x1="256" y1="316" x2="310" y2="294" />
+    </g>
+
+    
+    <g stroke="#14b8b8" stroke-width="2.5">
+      <line x1="212" y1="222" x2="256" y2="196" />
+      <line x1="212" y1="222" x2="212" y2="290" />
+      <line x1="212" y1="290" x2="256" y2="316" />
+      <line x1="256" y1="316" x2="310" y2="294" />
+      <line x1="236" y1="234" x2="276" y2="234" />
+      <line x1="236" y1="278" x2="276" y2="278" />
+    </g>
+
+    
+    <g fill="#14b8b8">
+      <circle cx="256" cy="196" r="7" />
+      <circle cx="212" cy="222" r="7" />
+      <circle cx="204" cy="256" r="6" />
+      <circle cx="212" cy="290" r="7" />
+      <circle cx="256" cy="316" r="7" />
+    </g>
+
+    
+    <g fill="#4c78a3">
+      <circle cx="256" cy="224" r="5.5" />
+      <circle cx="256" cy="288" r="5.5" />
+    </g>
+
+    
+    <g fill="#ffffff" stroke="#14b8b8" stroke-width="2.5">
+      <circle cx="236" cy="234" r="5" />
+      <circle cx="276" cy="234" r="5" />
+      <circle cx="236" cy="278" r="5" />
+      <circle cx="276" cy="278" r="5" />
+    </g>
+  </g>
+
+  
+  <g id="hex-c" stroke-linejoin="round">
+    
+    <path d="M 256 144 L 352 199 L 322 217 L 256 179 L 191 217 L 191 295 L 256 333 L 322 295 L 352 313 L 256 368 L 160 313 L 160 199 Z" fill="none" stroke="#0b1726" stroke-width="10" />
+
+    
+    <polygon points="256,144 160,199 176,208 256,162" fill="url(#tealFacet)" stroke="#dce6f0" stroke-width="2.2" />
+    <polygon points="256,162 176,208 191,217 256,179" fill="#17324d" stroke="#dce6f0" stroke-width="2.2" />
+
+    
+    <polygon points="256,144 352,199 336,208 256,162" fill="#3a5c80" stroke="#dce6f0" stroke-width="2.2" />
+    <polygon points="256,162 336,208 322,217 256,179" fill="#1d3854" stroke="#dce6f0" stroke-width="2.2" />
+
+    
+    <polygon points="352,199 336,208 322,217 310,198" fill="url(#tealFacet)" stroke="#dce6f0" stroke-width="2.2" />
+
+    
+    <polygon points="160,199 176,208 176,304 160,313" fill="#466b91" stroke="#dce6f0" stroke-width="2.2" />
+    <polygon points="176,208 191,217 191,295 176,304" fill="#233f5c" stroke="#dce6f0" stroke-width="2.2" />
+
+    
+    <polygon points="160,313 176,304 256,350 256,368" fill="#3a5c80" stroke="#dce6f0" stroke-width="2.2" />
+    <polygon points="176,304 191,295 256,333 256,350" fill="#193047" stroke="#dce6f0" stroke-width="2.2" />
+
+    
+    <polygon points="256,368 256,350 336,304 352,313" fill="#2c4969" stroke="#dce6f0" stroke-width="2.2" />
+    <polygon points="256,350 256,333 322,295 336,304" fill="#14273b" stroke="#dce6f0" stroke-width="2.2" />
+
+    
+    <polygon points="352,313 336,304 322,295 310,314" fill="url(#tealFacet)" stroke="#dce6f0" stroke-width="2.2" />
+  </g>
+</svg>

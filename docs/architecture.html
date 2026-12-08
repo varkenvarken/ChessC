@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChessC architecture</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <nav aria-label="Documentation"><a href="index.html">Documentation index</a></nav>
+    <img class="logo" src="logo.svg" alt="ChessC logo">
+    <article>
+      <h1>Architecture</h1>
+      <p>ChessC is a small UCI chess engine written in C11. The executable runs a stdin/stdout protocol loop in the main thread, with a search worker and an optional deadline timer. The Makefile also builds separate test and benchmark executables.</p>
+
+      <h2>System overview</h2>
+      <pre class="mermaid">flowchart LR
+    GUI[Chess GUI or UCI client] --&gt;|UCI commands| Server[UCI server: src/uci_server.c]
+    Server --&gt;|position and limits| Search[Negamax engine: src/negamax.c]
+    Server --&gt;|move history| Book[Opening book: src/opening_book.c]
+    Book --&gt;|matching move| Server
+    Search --&gt;|info and bestmove| Server
+    Server --&gt;|UCI responses| GUI
+    Types[Shared types: include/chess_types.h] -.-> Server
+    Types -.-> Search
+    Types -.-> Book</pre>
+
+      <h2>Source components</h2>
+      <ul>
+        <li><code>src/uci_server.c</code> implements UCI input and output, engine runtime state, opening-book startup options, search-limit parsing, and thread coordination.</li>
+        <li><code>src/negamax.c</code> implements board representation, FEN and move-history handling, move generation, evaluation, and iterative-deepening negamax search.</li>
+        <li><code>src/opening_book.c</code> loads and validates the opening-book file, resolves its default location beside the executable, parses command-line arguments, and matches the current move prefix.</li>
+        <li><code>include/chess_types.h</code> defines shared board, move, game, search-limit, runtime, and search-context structures.</li>
+        <li><code>include/negamax.h</code> and <code>include/opening_book.h</code> expose the search and opening-book APIs.</li>
+        <li><code>tests/</code> contains search and UCI/server tests. <code>src/benchmark.c</code> provides fixed-depth benchmark entry points.</li>
+      </ul>
+
+      <h2>UCI lifecycle</h2>
+      <pre class="mermaid">sequenceDiagram
+    participant Client as UCI client
+    participant Server as Main thread
+    participant Timer as Deadline timer
+    participant Search as Search worker
+    Client-&gt;&gt;Server: uci
+    Server--&gt;&gt;Client: id / OwnBook option / uciok
+    Client-&gt;&gt;Server: isready
+    Server--&gt;&gt;Client: readyok
+    Client-&gt;&gt;Server: ucinewgame or position
+    Server-&gt;&gt;Server: Update GameState
+    Client-&gt;&gt;Server: go with search limits
+    Server-&gt;&gt;Server: Wait for prior search and check book
+    alt OwnBook enabled and a move matches
+        Server--&gt;&gt;Client: info string opening book
+        Server--&gt;&gt;Client: bestmove
+    else Search required
+        Server-&gt;&gt;Timer: Start timer
+        Server-&gt;&gt;Search: Start worker
+        Search--&gt;&gt;Server: Iterative search and info lines
+        Client-&gt;&gt;Server: stop (optional)
+        Server-&gt;&gt;Search: Set atomic stop flag
+        Timer-&gt;&gt;Search: Set atomic stop flag at deadline
+        Search--&gt;&gt;Client: bestmove
+    end</pre>
+      <p>The main thread reads and dispatches commands serially. <code>position</code> stores either a start-position flag or a FEN and the following UCI moves in <code>GameState</code>. The side to move is inferred from the FEN and move count when a search starts. <code>go</code> parses depth, node, and time limits. <code>stop</code> sets an atomic stop flag, and <code>quit</code> signals shutdown and waits for worker threads.</p>
+      <p>The default opening book is enabled and loaded at startup. A book move is returned only when the position uses <code>startpos</code> and its recorded move prefix matches a book line; the book does not resolve FEN-backed positions. The server reports whether the position is in the book before either returning a book move or starting a search.</p>
+
+      <h2>Threading and synchronization</h2>
+      <p><code>EngineRuntime</code> combines the game state, limits, thread handles, deadline, and synchronization primitives:</p>
+      <ul>
+        <li>A mutex protects runtime state and game/limit snapshots.</li>
+        <li>A condition variable coordinates timer waits, worker completion, and shutdown.</li>
+        <li>An atomic boolean provides the search-cancellation signal to both the timer and search code.</li>
+        <li>The search worker copies <code>GameState</code> and <code>SearchLimits</code> before searching, so it does not read mutable main-thread state during the search.</li>
+        <li>The timer waits until the calculated deadline, then sets the stop flag.</li>
+        <li><code>wait_for_search_done</code> waits for the worker and joins the timer and search threads before a new search, game reset, or shutdown.</li>
+      </ul>
+      <p>A book hit starts neither worker. It is returned immediately.</p>
+
+      <h2>Search pipeline</h2>
+      <pre class="mermaid">flowchart TD
+    Input[GameState and SearchLimits] --&gt; Board[Create Board from FEN or START_FEN]
+    Board --&gt; History[Replay recorded UCI moves]
+    History --&gt; Fallback[Find a legal fallback move]
+    Fallback --&gt; Iteration[Iterative deepening]
+    Iteration --&gt; Root[Generate pseudo-legal root moves]
+    Root --&gt; Order[Prioritize prior best move and captures]
+    Order --&gt; Legality[Make move and reject self-check]
+    Legality --&gt; Negamax[Alpha-beta negamax]
+    Negamax --&gt; Complete[Complete or abort iteration]
+    Complete --&gt; Output[Report completed depth and bestmove]</pre>
+      <p><code>search_best_move_with_metrics</code> creates an internal <code>Board</code> from <code>START_FEN</code> or the supplied FEN, then replays the recorded moves. It finds a legal fallback move before searching so a stop during the first iteration can still return a move. Iterative deepening searches from depth 1 through the requested depth, or the default maximum depth of 64. Each root iteration orders pseudo-legal moves using the previous best move and a capture score, rejects moves that leave the moving king in check, and explores the rest with negamax and alpha-beta pruning. At the depth limit, leaves use a side-to-move material/positional evaluation. Checkmate and stalemate are recognized when a position has no legal moves.</p>
+      <p>Only a completed iteration replaces the current best move. The stop flag and node limit can abort an iteration; a node-limited search stops after the configured number of visited nodes. When enabled, each completed iteration prints UCI <code>info</code> with depth, centipawn score, nodes, time, NPS, and the current best move as <code>pv</code>.</p>
+
+      <h2>Board representation</h2>
+      <p>The board uses a hybrid representation. Its rank-major <code>sq[64]</code> array retains constant-time piece lookup; sorted per-side/per-piece square lists let move generation visit only pieces of the side to move. Two 64-bit occupancy maps identify friendly pieces, enemy pieces, and blockers. King locations are cached separately, and the evaluation cache retains material, positional score, and piece counts.</p>
+      <p>Each side also has a lazily calculated 64-bit attacked-square map. Castling checks use these cached maps; ordinary king-safety checks use a direct attack query. Piece updates invalidate both maps. A moved-piece bitmap tracks which currently occupied squares contain pieces that have moved.</p>
+      <p><code>make_move</code> updates the square array, piece lists, occupancy maps, king locations, evaluation cache, castling rights, en-passant square, and moved bitmap together. <code>unmake_move</code> restores the previous state, including cached attack data. Move generation handles pawns, knight jumps, sliding pieces, king moves, castling, promotion, and en passant. Legality is checked by making each candidate and testing whether the moving side's king is attacked. More detail is available in <a href="../notes/toward_bitmaps.md">the hybrid board representation note</a>.</p>
+
+      <h2>Time and search limits</h2>
+      <p><code>SearchLimits</code> supports <code>depth</code>, <code>nodes</code>, <code>movetime</code>, <code>wtime</code>, <code>btime</code>, <code>winc</code>, <code>binc</code>, and <code>infinite</code>.</p>
+      <ul>
+        <li><code>movetime</code> reserves 5 ms when the requested time is greater than 5 ms; shorter values are used as-is.</li>
+        <li>Clock and increment controls use one twenty-fifth of remaining time plus three quarters of increment, capped at half the remaining clock and with a 10 ms minimum.</li>
+        <li><code>depth</code> and <code>nodes</code> do not create a wall-clock deadline through this path.</li>
+        <li><code>infinite</code> disables a wall-clock deadline; search continues until stopped or otherwise cancelled.</li>
+      </ul>
+      <p>When no depth is supplied, iterative deepening continues toward depth 64, unless another limit or cancellation stops it.</p>
+
+      <h2>Opening book</h2>
+      <p>The opening-book parser reads text lines with optional names before a colon. Each entry contains UCI coordinate moves. Lines are validated at startup and the process exits if the file is missing or malformed.</p>
+      <p>The default path is resolved beside the executable. <code>--openingbook PATH</code> and <code>--openingbook=PATH</code> override it. Matching compares the recorded move history from the beginning of each book line; it does not apply moves to a FEN-backed position.</p>
+
+      <h2>Build and validation boundaries</h2>
+      <p>The Makefile builds the UCI executable from <code>src/uci_server.c</code>, <code>src/negamax.c</code>, and <code>src/opening_book.c</code>. It copies <code>src/opening_book.txt</code> to <code>build/opening_book.txt</code>, so the executable can find the default book beside itself.</p>
+      <p>Separate targets build <code>test_negamax</code>, <code>test_uci_server</code>, and <code>benchmark</code>. <code>make test</code> runs both test binaries. The benchmark and test targets link the engine/server modules they need rather than using a shared library or service boundary.</p>
+    </article>
+    <footer><a href="index.html">Documentation index</a> · Source: <a href="architecture.md">architecture.md</a></footer>
+  </main>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({ startOnLoad: true, securityLevel: "strict" });
+  </script>
+</body>
+</html>

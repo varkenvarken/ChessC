@@ -1,5 +1,7 @@
 # ChessC
 
+<img src="docs/logo.svg" alt="ChessC logo" width="25%">
+
 [![Tests](https://github.com/varkenvarken/ChessC/actions/workflows/tests.yml/badge.svg)](https://github.com/varkenvarken/ChessC/actions/workflows/tests.yml)
 [![Coverage](coverage.svg)](https://github.com/varkenvarken/ChessC/actions/workflows/tests.yml)
 
@@ -25,6 +27,10 @@ Even though this is a small project, the things an LLM can really help with are 
  - [ ] Improving the engine, in particular the static evaluation function 
 
 Obviously I might get back to some of the older stages as new insights may prompt me (pun intended) to revisit some of those topics.
+
+## Additional information
+
+Some additional information is provided on [the website of this repo](https://varkenvarken.github.io/ChessC/).
 
 ## Dev container
 

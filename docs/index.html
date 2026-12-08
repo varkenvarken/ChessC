@@ -1,2 +1,33 @@
-<h1>ChessC</h1>
-<p>placeholder</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChessC documentation</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img class="logo" src="logo.svg" alt="ChessC logo">
+      <h1>ChessC</h1>
+      <p class="lead">Architecture and search documentation for the UCI chess engine.</p>
+    </header>
+
+    <section aria-labelledby="guides">
+      <h2 id="guides">Documentation</h2>
+      <ul class="document-list">
+        <li>
+          <a href="architecture.html">Architecture</a>
+          <p>Engine components, UCI lifecycle, threading, search, board representation, and build targets.</p>
+        </li>
+        <li>
+          <a href="callgraph.html">Search call graph</a>
+          <p>How the root search and recursive negamax call into the engine helpers.</p>
+        </li>
+      </ul>
+    </section>
+    <footer><a href="https://github.com/varkenvarken/ChessC">ChessC on GitHub</a></footer>
+  </main>
+</body>
+</html>

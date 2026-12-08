@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChessC search call graph</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <nav aria-label="Documentation"><a href="index.html">Documentation index</a></nav>
+    <img class="logo" src="logo.svg" alt="ChessC logo">
+    <article>
+      <h1>Search Call Graph</h1>
+      <p>This graph follows the production call path from <code>search_best_move</code> through the root iteration and recursive <code>negamax</code> search. Helper edges show the main move generation, make/unmake, ordering, and king-safety work; they omit low-level board bookkeeping where it would obscure the search flow.</p>
+
+      <pre class="mermaid">flowchart TD
+    search_best_move --&gt; search_best_move_with_metrics
+    search_best_move_with_metrics --&gt; board_from_fen
+    search_best_move_with_metrics --&gt; apply_uci_move_str
+    search_best_move_with_metrics --&gt; generate_pseudo_legal_moves
+    search_best_move_with_metrics --&gt; make_move
+    search_best_move_with_metrics --&gt; is_king_attacked_at
+    search_best_move_with_metrics --&gt; unmake_move
+    search_best_move_with_metrics --&gt; search_root_iteration
+    search_root_iteration --&gt; generate_pseudo_legal_moves
+    search_root_iteration --&gt; order_moves
+    search_root_iteration --&gt; should_stop
+    search_root_iteration --&gt; make_move
+    search_root_iteration --&gt; is_king_attacked_at
+    search_root_iteration --&gt; negamax
+    search_root_iteration --&gt; unmake_move
+    search_root_iteration --&gt; is_king_attacked
+    negamax --&gt; should_stop
+    negamax --&gt; evaluate_stm
+    negamax --&gt; generate_pseudo_legal_moves
+    negamax --&gt; order_moves
+    negamax --&gt; make_move
+    negamax --&gt; is_king_attacked_at
+    negamax --&gt; unmake_move
+    negamax --&gt;|"recursive search"| negamax
+    negamax --&gt; is_king_attacked
+    order_moves --&gt; moves_equal
+    order_moves --&gt; piece_value
+    generate_pseudo_legal_moves --&gt; generate_pawn_moves
+    generate_pseudo_legal_moves --&gt; generate_knight_moves
+    generate_pseudo_legal_moves --&gt; generate_bishop_moves
+    generate_pseudo_legal_moves --&gt; generate_rook_moves
+    generate_pseudo_legal_moves --&gt; generate_queen_moves
+    generate_pseudo_legal_moves --&gt; generate_king_moves
+    generate_king_moves --&gt; add_castling_move
+    add_castling_move --&gt; is_square_attacked
+    is_king_attacked_at --&gt; is_square_attacked_direct
+    is_king_attacked --&gt; find_king_square
+    is_king_attacked --&gt; is_king_attacked_at
+    make_move --&gt; clear_rook_castling_right
+    make_move --&gt; is_castling_move
+    make_move --&gt; move_castling_rook
+    make_move --&gt; change_eval_piece
+    make_move --&gt; set_piece
+    make_move --&gt; move_piece
+    unmake_move --&gt; is_castling_move
+    unmake_move --&gt; move_castling_rook
+    unmake_move --&gt; set_piece
+    unmake_move --&gt; move_piece</pre>
+      <p><code>search_best_move_with_metrics</code> establishes the board, replays the game history, and finds a legal fallback before beginning iterative deepening. Each root iteration explores legal moves and calls <code>negamax</code> below the root. <code>negamax</code> evaluates at the depth limit, returns mate/draw scores when there are no legal moves, and otherwise recursively searches ordered legal moves until the alpha-beta window closes or a stop/node limit aborts the iteration.</p>
+    </article>
+    <footer><a href="index.html">Documentation index</a> · Source: <a href="callgraph.md">callgraph.md</a></footer>
+  </main>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({ startOnLoad: true, securityLevel: "strict" });
+  </script>
+</body>
+</html>

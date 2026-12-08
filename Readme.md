@@ -3,6 +3,7 @@
 # ChessC
 
 [![Tests](https://github.com/varkenvarken/ChessC/actions/workflows/tests.yml/badge.svg)](https://github.com/varkenvarken/ChessC/actions/workflows/tests.yml)
+[![Coverage](coverage.svg)](https://github.com/varkenvarken/ChessC/actions/workflows/tests.yml)
 
 ChessC is a small UCI-compatible chess engine written in C. The UCI server
 handles protocol input and threaded search control, while the move generation
@@ -30,6 +31,12 @@ Run the test suite with:
 ```sh
 make test
 ```
+
+The test binaries are built with coverage instrumentation; running `make test`
+produces compiler coverage data in `build/`. The `uci_server` executable is
+built without coverage instrumentation. The coverage shield reports line
+coverage for files in `src/` only, excluding test files and system headers; the
+push workflow refreshes it on the default branch.
 
 ## Run
 

@@ -1,2 +1,5 @@
 tournament/UHO_4060_v4.epd
 bin/stockfish
+*.gcov
+*.gcda
+*.gcno

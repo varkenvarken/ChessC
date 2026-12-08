@@ -2,6 +2,7 @@ CC ?= cc
 PYTHON ?= python3
 CPPFLAGS += -D_POSIX_C_SOURCE=200809L -Iinclude
 CFLAGS ?= -O2 -std=c11 -Wall -Wextra -Wpedantic
+TEST_COVERAGE_FLAGS ?= --coverage
 LDLIBS += -pthread
 
 TARGET := build/uci_server
@@ -10,7 +11,7 @@ MOVE_HELPERS := helpers/moves_preamble.py helpers/knight_moves.py helpers/bishop
 TEST_TARGETS := build/test_negamax build/test_uci_server
 BENCHMARK := build/benchmark
 
-.PHONY: all clean test benchmark install-hooks tournament reference
+.PHONY: all clean test benchmark install-hooks tournament reference FORCE
 
 all: $(TARGET) build/opening_book.txt
 
@@ -32,13 +33,13 @@ build/opening_book.txt: src/opening_book.txt
 	mkdir -p build
 	cp $< $@
 
-build/test_negamax: tests/test_negamax.c src/negamax.c include/chess_types.h include/negamax.h include/moves.h
+build/test_negamax: FORCE Makefile tests/test_negamax.c src/negamax.c include/chess_types.h include/negamax.h include/moves.h
 	mkdir -p build
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_negamax.c $(LDLIBS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(TEST_COVERAGE_FLAGS) $(LDFLAGS) -o $@ tests/test_negamax.c $(LDLIBS)
 
-build/test_uci_server: tests/test_uci_server.c src/uci_server.c src/opening_book.c src/opening_book.txt include/chess_types.h include/negamax.h include/opening_book.h
+build/test_uci_server: FORCE Makefile tests/test_uci_server.c src/uci_server.c src/opening_book.c src/opening_book.txt include/chess_types.h include/negamax.h include/opening_book.h
 	mkdir -p build
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_uci_server.c src/opening_book.c $(LDLIBS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(TEST_COVERAGE_FLAGS) $(LDFLAGS) -o $@ tests/test_uci_server.c src/opening_book.c $(LDLIBS)
 
 $(BENCHMARK): src/benchmark.c src/negamax.c include/chess_types.h include/negamax.h include/moves.h
 	mkdir -p build
@@ -75,4 +76,6 @@ STOCKFISH ?= bin/stockfish
 CUTECHESS_CLI ?= /cutechess/build/cutechess-cli
 
 clean:
-	rm -f $(TARGET) $(TEST_TARGETS) $(BENCHMARK) build/opening_book.txt
+	rm -f $(TARGET) $(TEST_TARGETS) $(BENCHMARK) build/opening_book.txt build/*.gcda build/*.gcno
+
+FORCE:

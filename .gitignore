@@ -3,3 +3,4 @@ bin/stockfish
 *.gcov
 *.gcda
 *.gcno
+gcovr/*

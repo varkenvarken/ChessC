@@ -1,8 +1,10 @@
 CC ?= cc
 PYTHON ?= python3
+GCOVR ?= gcovr
 CPPFLAGS += -D_POSIX_C_SOURCE=200809L -Iinclude
 CFLAGS ?= -O2 -std=c11 -Wall -Wextra -Wpedantic
 TEST_COVERAGE_FLAGS ?= --coverage
+GCOVR_FLAGS ?= --html-details --output gcovr
 LDLIBS += -pthread
 
 TARGET := build/uci_server
@@ -48,6 +50,8 @@ $(BENCHMARK): src/benchmark.c src/negamax.c include/chess_types.h include/negama
 test: $(TEST_TARGETS)
 	./build/test_negamax
 	./build/test_uci_server
+	mkdir -p gcovr
+	$(GCOVR) $(GCOVR_FLAGS)    
 
 benchmark: $(BENCHMARK) benchmarks/benchmark.positions
 	./$(BENCHMARK) $(DEPTH) $(POSITIONS)
@@ -76,6 +80,9 @@ STOCKFISH ?= bin/stockfish
 CUTECHESS_CLI ?= /cutechess/build/cutechess-cli
 
 clean:
-	rm -f $(TARGET) $(TEST_TARGETS) $(BENCHMARK) build/opening_book.txt build/*.gcda build/*.gcno
+	rm -f $(TEST_TARGETS) $(BENCHMARK) build/opening_book.txt build/*.gcda build/*.gcno gcovr/*
+
+realclean:
+	rm -f $(TARGET) $(TEST_TARGETS) $(BENCHMARK) build/opening_book.txt build/*.gcda build/*.gcno gcovr/*
 
 FORCE:

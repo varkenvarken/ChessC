@@ -67,6 +67,9 @@ built without coverage instrumentation. The coverage shield reports line
 coverage for files in `src/` only, excluding test files and system headers; the
 push workflow refreshes it on the default branch.
 
+If you want to check the automated coverage information after running the test,
+open `gcovr/coverage_details.html`. It has line-by-line coverage information.
+
 ## Run
 
 Start the engine directly. `make` copies `src/opening_book.txt` next to the

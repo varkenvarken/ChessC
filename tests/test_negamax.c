@@ -225,6 +225,7 @@ static void test_evaluation_and_attacks(void) {
     Board board;
     board_from_fen(&board, "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1");
     int e2_pawn_score = evaluate_stm(&board);
+    assert(board.eval.score == 100);
     assert(e2_pawn_score == 80);
     board.side_to_move = -1;
     assert(evaluate_stm(&board) == -e2_pawn_score);

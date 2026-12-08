@@ -35,7 +35,7 @@
 
 static int square_from_uci(const char *uci_square);
 static void initialize_eval_state(Board *board);
-static void change_eval_piece(Board *board, int piece, int square, int delta);
+static void change_eval_piece(Board *board, int piece, int delta);
 static bool eval_is_endgame(const EvalState *eval);
 
 static int side_index(int side) {
@@ -727,9 +727,9 @@ static UndoInfo make_move(Board *board, Move move) {
         clear_rook_castling_right(&board->castling_rights, captured_square);
     }
 
-    change_eval_piece(board, moving_piece, move.from, -1);
+    change_eval_piece(board, moving_piece, -1);
     if (undo.captured != EMPTY) {
-        change_eval_piece(board, undo.captured, captured_square, -1);
+        change_eval_piece(board, undo.captured, -1);
     }
 
     board->en_passant_square = INVALID_SQUARE;
@@ -742,14 +742,10 @@ static UndoInfo make_move(Board *board, Move move) {
     if (is_castling_move(move, moving_piece)) {
         int home_rank = moving_side == WHITE ? 0 : BOARD_RANKS - 1;
         int rook_from_file = move.to > move.from ? BOARD_FILES - 1 : 0;
-        int rook_to_file = move.to > move.from
-            ? CASTLING_KINGSIDE_ROOK_DESTINATION_FILE
-            : CASTLING_QUEENSIDE_ROOK_DESTINATION_FILE;
         int rook_from = home_rank * BOARD_FILES + rook_from_file;
-        int rook_to = home_rank * BOARD_FILES + rook_to_file;
         int rook_piece = board->sq[rook_from];
-        change_eval_piece(board, rook_piece, rook_from, -1);
-        change_eval_piece(board, rook_piece, rook_to, 1);
+        change_eval_piece(board, rook_piece, -1);
+        change_eval_piece(board, rook_piece, 1);
         move_castling_rook(board, move, moving_side, false);
     }
     set_piece(board, captured_square, EMPTY);
@@ -758,7 +754,7 @@ static UndoInfo make_move(Board *board, Move move) {
         set_piece(board, move.to, placed_piece);
         board->moved |= UINT64_C(1) << move.to;
     }
-    change_eval_piece(board, placed_piece, move.to, 1);
+    change_eval_piece(board, placed_piece, 1);
     if (undo.captured != EMPTY || move.promo) {
         board->eval.endgame = eval_is_endgame(&board->eval);
     }
@@ -945,26 +941,23 @@ static const int8_t king_endgame_table[BOARD_SQUARES] = {
 };
 
 /*
- * Apply or remove one piece's material and piece-square contribution from
- * the incremental score. Kings' positional values are added during
- * evaluation because their table depends on the current game phase.
+ * Apply or remove one piece's material contribution and update the counts
+ * used to choose the game phase. Positional table values are read from the
+ * current piece lists in evaluate_stm().
  */
-static void change_eval_piece(Board *board, int piece, int square, int delta) {
+static void change_eval_piece(Board *board, int piece, int delta) {
     if (piece == EMPTY) return;
 
     int piece_side = piece > EMPTY ? WHITE : BLACK;
     int side_index = piece_side == WHITE ? 0 : 1;
     int sign = piece_side * delta;
     int piece_type = piece > EMPTY ? piece : -piece;
-    int table_square = piece_side == WHITE ? square ^ 56 : square;
     board->eval.score += sign * piece_value(piece);
 
     if (piece_type == KING) {
         return;
     }
 
-    board->eval.score +=
-        sign * piece_square_tables()[piece_type][table_square];
     if (piece_type == QUEEN) board->eval.queen_counts[side_index] += delta;
     if (piece_type == ROOK) board->eval.rook_counts[side_index] += delta;
     if (piece_type == KNIGHT || piece_type == BISHOP) {
@@ -990,9 +983,9 @@ static bool eval_is_endgame(const EvalState *eval) {
 }
 
 /*
- * Rebuild evaluation state from the board after position loading. Material,
- * non-king piece-square values, and piece counts are accumulated once, and
- * the phase flag is derived from those counts.
+ * Rebuild material and piece counts from the board after position loading.
+ * The phase flag is derived from those counts; positional table values are
+ * evaluated from the current piece lists on demand.
  */
 static void initialize_eval_state(Board *board) {
     memset(&board->eval, 0, sizeof(board->eval));
@@ -1002,18 +995,33 @@ static void initialize_eval_state(Board *board) {
             kings->count > 0 ? kings->squares[0] : INVALID_SQUARE;
     }
     for (int square = 0; square < BOARD_SQUARES; square++) {
-        change_eval_piece(board, board->sq[square], square, 1);
+        change_eval_piece(board, board->sq[square], 1);
     }
     board->eval.endgame = eval_is_endgame(&board->eval);
 }
 
 /*
- * Return the cached material/PST score from the side-to-move perspective.
- * King placement is added here using the middlegame or endgame table selected
- * by the current phase.
+ * Return the material and piece-square score from the side-to-move
+ * perspective. Non-king tables use each piece's current square; king
+ * placement uses the middlegame or endgame table selected by the current
+ * phase.
  */
 static int evaluate_stm(const Board *board) {
     int score = board->eval.score * board->side_to_move;
+    for (int side = 0; side < 2; side++) {
+        int piece_side = side == 0 ? WHITE : BLACK;
+        int sign = piece_side == board->side_to_move ? 1 : -1;
+        for (int type = PAWN; type < KING; type++) {
+            const PieceList *pieces = &board->pieces[side][type];
+            for (int i = 0; i < pieces->count; i++) {
+                int square = pieces->squares[i];
+                int table_square =
+                    piece_side == WHITE ? square ^ 56 : square;
+                score += sign * piece_square_tables()[type][table_square];
+            }
+        }
+    }
+
     for (int side = 0; side < 2; side++) {
         int king_square = board->king_squares[side];
         if (king_square == INVALID_SQUARE) continue;

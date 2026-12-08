@@ -1,5 +1,3 @@
-
-
 # ChessC
 
 [![Tests](https://github.com/varkenvarken/ChessC/actions/workflows/tests.yml/badge.svg)](https://github.com/varkenvarken/ChessC/actions/workflows/tests.yml)
@@ -8,6 +6,29 @@
 ChessC is a small UCI-compatible chess engine written in C. The UCI server
 handles protocol input and threaded search control, while the move generation
 and iterative-deepening negamax search are implemented separately.
+
+## Goals
+
+This project is is my attempt at LLM assisted C development. 
+
+The idea is to farm out as many chores to an LLM while keeping my own focus on the interesting bits of the design, like the evaluation function and move generation.
+
+A subgoal is to actually develop a moderately decent chess engine, just for the fun of it, because I don't aspire to beat Stockfish anytime soon :smile:
+
+Even though this is a small project, the things an LLM can really help with are creating and maintaining a good test framework, providing some documentation, creating GitHub actions, and keeping things tidy. Also, it is a great source of information if you want to try things out, which is super useful because although I am proficient in C, I don know every library that exists in the world, nor do I like typing in long precomputed tables :stuck_out_tongue_winking_eye: 
+
+### Stages
+
+ - [x] Research about chess engines. The [Chess Programming Wiki](https://chessprogramming.org/) is an excellent starting point. I created a small [Python implementation](https://github.com/varkenvarken/Chess) to get a feel for the subject matter.
+ - [x] Baseline implementation, with test framework and benchmarking
+ - [ ] Some experiments with LLM assisted documentation, cleanup and code improvements
+ - [ ] Improving the engine, in particular the static evaluation function 
+
+Obviously I might get back to some of the older stages as new insights may prompt me (pun intended) to revisit some of those topics.
+
+## Dev container
+
+The development environment is a a dev container that I use in Visual Studio code. It is basically Ubuntu 26.04 with cmake/gcc and some python packages (because I am more comfortable writing Python scripts than bash scripts)
 
 ## Build
 
@@ -23,6 +44,8 @@ executable:
 ```sh
 make clean
 ```
+
+Note that this is all tested inside a Ubuntu based dev container, so for me the "system C compiler" is GCC and I did not test other compilers, nor do I intend to do so.
 
 ## Tests
 
@@ -69,6 +92,8 @@ Supported search limits include `depth`, `nodes`, `movetime`, `wtime`, `btime`,
 `winc`, `binc`, and `infinite`. Send `stop` to stop an active search and `quit`
 to exit.
 
+The server can be used with any chess GUI that supports configuring your own engine, I use [Cute Chess](https://github.com/cutechess/cutechess), the command line version of which I also use to run tournaments against [Stockfish](https://github.com/official-stockfish/Stockfish) to determine the relative strength of my engine.
+
 ## Source layout
 
 - `src/uci_server.c` contains UCI parsing, engine runtime state, and timer and
@@ -80,8 +105,6 @@ to exit.
 - `include/chess_types.h` defines shared engine data structures and constants.
 - `include/negamax.h` declares the search interface used by the UCI server.
 - `include/opening_book.h` declares the opening-book interface.
-- `toward_bitmaps.md` describes the hybrid square-list and bitmap board
-  representation used by the search engine.
 
 ## Performance tests
 
@@ -110,7 +133,8 @@ Run `make reference` to compare Stockfish, limited to 1550 Elo by default,
 against the latest archived ChessC executable using the same time control.
 Override the Stockfish limit with `make reference REFERENCE_ELO=1800`.
 
-For profiling:
+### For profiling:
 
-use `sudo sysctl -w kernel.perf_event_paranoid=1` **outside** of the container
-before running scripts/profile.sh
+I don't like to give a container too much privileges so when I want to create a new set of profile data with `scripts/profile.sh` I go **outside** my dev container and  
+use `sudo sysctl -w kernel.perf_event_paranoid=1` first before running `scripts/profile.sh`
+

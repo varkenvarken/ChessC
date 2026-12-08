@@ -22,7 +22,9 @@
 	"customizations": {
 		"vscode": {
 			"extensions": [
-				"ms-vscode.makefile-tools"
+				"ms-vscode.makefile-tools",
+				"bierner.markdown-checkbox",
+				"SimonSiefke.svg-preview"
 			]
 		}
 	},

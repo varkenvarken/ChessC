@@ -65,6 +65,7 @@ typedef struct {
 typedef struct {
     int sq[BOARD_SQUARES];
     PieceList pieces[2][KING + 1];
+    uint8_t piece_list_index[BOARD_SQUARES];
     int king_squares[2];
     uint64_t occupied[2];
     uint64_t attacked[2];

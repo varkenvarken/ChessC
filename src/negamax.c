@@ -56,11 +56,8 @@ static void add_piece_square(Board *board, int piece, int square) {
     if (list->count >= PIECE_LIST_CAPACITY) return;
 
     int insert = list->count;
-    while (insert > 0 && list->squares[insert - 1] > square) {
-        list->squares[insert] = list->squares[insert - 1];
-        insert--;
-    }
     list->squares[insert] = (uint8_t)square;
+    board->piece_list_index[square] = (uint8_t)insert;
     list->count++;
     board->occupied[side] |= UINT64_C(1) << square;
     if (piece_type(piece) == KING) {
@@ -71,13 +68,12 @@ static void add_piece_square(Board *board, int piece, int square) {
 static void remove_piece_square(Board *board, int piece, int square) {
     int side = side_index(piece_side(piece));
     PieceList *list = &board->pieces[side][piece_type(piece)];
-    for (int i = 0; i < list->count; i++) {
-        if (list->squares[i] != square) continue;
-        for (int j = i + 1; j < list->count; j++) {
-            list->squares[j - 1] = list->squares[j];
-        }
-        list->count--;
-        break;
+    int remove_index = board->piece_list_index[square];
+    int last_index = --list->count;
+    if (remove_index != last_index) {
+        int moved_square = list->squares[last_index];
+        list->squares[remove_index] = (uint8_t)moved_square;
+        board->piece_list_index[moved_square] = (uint8_t)remove_index;
     }
     board->occupied[side] &= ~(UINT64_C(1) << square);
     if (piece_type(piece) == KING) {
@@ -124,8 +120,9 @@ static int char_to_piece(char c) {
 /*
  * Build the board's square array and piece indexes from the first four FEN
  * fields. The piece placement is loaded through set_piece so occupancy,
- * sorted piece lists, and attack-cache invalidation stay consistent; the
- * evaluation is then initialized once the position metadata is known.
+ * piece lists and their square indices, and attack-cache invalidation stay
+ * consistent. Evaluation is then initialized once the position metadata is
+ * known.
  */
 static void board_from_fen(Board *board, const char *fen) {
     memset(board, 0, sizeof(*board));

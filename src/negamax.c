@@ -1020,6 +1020,11 @@ static int evaluate_stm(const Board *board) {
                 score += sign * piece_square_tables()[type][table_square];
             }
         }
+        /* paired piece bonus/penalties */
+        if(board->pieces[side][BISHOP].count >= 2) score += sign * 20;
+        if(board->pieces[side][ROOK].count >= 2) score -= sign * 10;
+        /* small penalty for knights when board gets less crowded */
+        score -= sign * board->pieces[side][KNIGHT].count * (8 - board->pieces[side][PAWN].count) * 4;
     }
 
     for (int side = 0; side < 2; side++) {

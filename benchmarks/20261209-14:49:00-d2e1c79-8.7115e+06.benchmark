@@ -1,0 +1,40 @@
+Fixed-depth chess search benchmark (depth 8)
+phase        #    nodes      time (ms)    NPS          bestmove
+opening      1    109934674  10356.493    10615049     e2e3
+opening      2    42486151   4481.996     9479293      b1c3
+opening      3    116290015  15471.467    7516418      c3a4
+opening      4    104916574  12730.919    8241084      g8f6
+opening      5    77330144   8781.921     8805607      b1c3
+opening      6    64011139   6367.893     10052169     e2e3
+opening      7    107832008  11693.473    9221556      b1c3
+opening      8    24364741   2710.489     8989056      d1h5
+opening      9    80834885   9279.629     8711004      b1c3
+opening      10   148511945  19017.993    7809023      g8f6
+opening      11   82027814   10964.003    7481557      f3g5
+middlegame   12   9418161    998.214      9435011      c4b5
+middlegame   13   12236663   1628.017     7516298      d4e6
+middlegame   14   26352291   2823.682     9332597      d4c5
+middlegame   15   73312973   8376.604     8752111      c3a4
+middlegame   16   15997650   1993.843     8023526      d4e6
+middlegame   17   44217560   4704.347     9399299      c4b5
+middlegame   18   74508142   7326.767     10169307     f3e5
+middlegame   19   50403340   5863.891     8595546      c3d5
+middlegame   20   13065899   1462.335     8934959      f2f3
+middlegame   21   26047696   2707.607     9620189      d3b5
+endgame      22   42869      3.142        13642485     g2f2
+endgame      23   56589      3.457        16371465     d6e6
+endgame      24   152162     10.507       14482119     c3c4
+endgame      25   94716      6.670        14200038     g6g5
+endgame      26   53300      3.514        15166946     c2d2
+endgame      27   62092      3.828        16220193     f6f5
+endgame      28   34541      2.290        15082333     e3e4
+endgame      29   43929      2.708        16219210     d5e5
+endgame      30   97464      6.918        14088328     f3f4
+endgame      31   38601      2.934        13156729     e3f4
+endgame      32   254353     18.672       13622288     f2e3
+
+Average throughput (total nodes / total elapsed time):
+opening      positions=11 nodes=958540090 time=111856.276 ms average_nps=8569390
+middlegame   positions=10 nodes=345560375 time=37885.307 ms average_nps=9121224
+endgame      positions=11 nodes=930616 time=64.641 ms average_nps=14396767
+overall      positions=32 nodes=1305031081 time=149806.224 ms average_nps=8711461

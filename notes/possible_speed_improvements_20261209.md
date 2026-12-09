@@ -46,6 +46,23 @@ changed node mix means this does not isolate the update-path cost. The
 experiment did **not** improve fixed-depth completion time; treat the result as
 a search-order tradeoff, not an unqualified end-to-end speedup.
 
+The user later reported no measurable difference in a 40/10 tournament against
+Stockfish rated 1550. This supports deprioritizing further piece-list work.
+
+## Implemented Experiment: Capture-Only Move Ordering
+
+Move ordering now puts a valid PV move first, stably orders non-zero-scored
+moves (captures) by score, and leaves quiet moves in generated order. The
+ordering remains stable for ties, preserving the prior search order while
+avoiding sorting quiet moves.
+
+Six alternating depth-6 benchmark pairs over the same 32 positions visited the
+same 32.99M nodes and returned the same best move for every position. Median
+elapsed time was 3,587.0 ms for the baseline and 3,715.1 ms for this change
+(about 3.6% slower); run-to-run variance was substantial. This experiment has
+not demonstrated a speedup, so evaluate it in the stated tournament before
+keeping it as a performance improvement.
+
 ## Recommendations
 
 1. **Piece-list update optimization is implemented, but needs follow-up for
@@ -57,13 +74,10 @@ a search-order tradeoff, not an unqualified end-to-end speedup.
    fixed-node runs. Keep the consistency, special-move, perft, and best-move
    checks when evaluating alternatives.
 
-2. **Reduce move-ordering work.** `order_moves()` accounts for 15.36% of
-   samples and currently scores every move then insertion-sorts the entire
-   list. Try ordering the PV move and captures first while leaving quiet moves
-   unsorted, or selecting the next-best move lazily as the search consumes
-   moves. This may avoid sorting moves skipped by alpha-beta cutoffs. Compare
-   node counts as well as elapsed time and best moves, since changed ordering
-   can alter pruning.
+2. **Validate the capture-only ordering change in games.** It preserves the
+   baseline node count and best moves on the depth-6 suite, but the local
+   timing comparison did not show a gain. Compare tournament results and
+   search time before making additional move-ordering changes.
 
 3. **Investigate search-level reuse.** `negamax()` has the largest individual
    self share (21.66%). A transposition table with a stored best move could

@@ -14,3 +14,4 @@ timestamp,tournament_type,engine_a,engine_b,relative_elo,elo_error,nodes,depth,t
 "20261208-15:17:41","reference","20261208-15:17:26-6d27066-uci_server","stockfish-elo-1550",62.5,21.2,,,"40/10",560,382,58
 "20261208-15:46:42","reference","20261208-15:17:26-6d27066-uci_server","stockfish-elo-1750",-135.4,21.9,,,"40/10",269,640,91
 "20261209-13:10:58","reference","20261209-13:10:09-d2e1c79-uci_server","stockfish-elo-1550",58.9,21.2,,,"40/10",557,389,54
+"20261209-14:09:42","reference","20261209-14:08:42-ba085dc-uci_server","stockfish-elo-1550",60.7,21.2,,,"40/10",556,383,61

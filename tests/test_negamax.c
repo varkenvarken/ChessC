@@ -379,6 +379,13 @@ static void test_move_order_and_search_terminals(void) {
     order_moves(&board, moves, 2, (Move){3, 59, 0});
     assert(moves[0].from == 3 && moves[0].to == 59);
 
+    board_from_fen(&board, "4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1");
+    Move capture_moves[3] = {{3, 11, 0}, {3, 19, 0}, {3, 35, 0}};
+    order_moves(&board, capture_moves, 3, (Move){0});
+    assert(capture_moves[0].from == 3 && capture_moves[0].to == 35);
+    assert(capture_moves[1].from == 3 && capture_moves[1].to == 11);
+    assert(capture_moves[2].from == 3 && capture_moves[2].to == 19);
+
     SearchContext ctx = {0};
     board_from_fen(&board, "7k/6Q1/5K2/8/8/8/8/8 b - - 0 1");
     assert(negamax(&board, 1, 0, -INF_SCORE, INF_SCORE, (Move){0}, NULL, &ctx) == -MATE_SCORE);

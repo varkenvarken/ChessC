@@ -1053,16 +1053,64 @@ static uint64_t monotonic_time_ns(void) {
            (uint64_t)ts.tv_nsec;
 }
 
+static void insert_scored_move(
+    Move *ordered,
+    int *ordered_scores,
+    int *ordered_count,
+    int group_start,
+    Move move,
+    int score
+) {
+    int insert = *ordered_count;
+    while (insert > group_start && ordered_scores[insert - 1] < score) {
+        ordered[insert] = ordered[insert - 1];
+        ordered_scores[insert] = ordered_scores[insert - 1];
+        insert--;
+    }
+    ordered[insert] = move;
+    ordered_scores[insert] = score;
+    (*ordered_count)++;
+}
+
+static void append_scored_group(
+    const Move *moves,
+    const int *scores,
+    int count,
+    int pv_index,
+    bool positive,
+    Move *ordered,
+    int *ordered_scores,
+    int *ordered_count
+) {
+    int group_start = *ordered_count;
+    for (int i = 0; i < count; i++) {
+        if (i == pv_index ||
+            (positive ? scores[i] <= 0 : scores[i] >= 0)) {
+            continue;
+        }
+        insert_scored_move(ordered, ordered_scores, ordered_count,
+                           group_start, moves[i], scores[i]);
+    }
+}
+
 /*
- * Prioritize the previous principal-variation move, then captures using a
- * victim-value-weighted score with an attacker-cost penalty. Insertion sort
- * is adequate for the small per-position move list and keeps moves in place.
+ * Prioritize the PV move and sort scored captures, while keeping equal-score
+ * captures stable and leaving quiet moves in their generated order.
  */
-static void order_moves(const Board *board, Move *moves, int count, Move pv_move) {
+static void order_moves(
+    const Board *board,
+    Move *moves,
+    int count,
+    Move pv_move
+) {
+    if (count < 2) return;
+
     int scores[MAX_MOVES];
+    int pv_index = -1;
     for (int i = 0; i < count; i++) {
         if (moves_equal(moves[i], pv_move)) {
             scores[i] = PV_MOVE_PRIORITY;
+            pv_index = i;
         } else {
             int victim = board->sq[moves[i].to];
             int attacker = board->sq[moves[i].from];
@@ -1073,18 +1121,24 @@ static void order_moves(const Board *board, Move *moves, int count, Move pv_move
         }
     }
 
-    for (int i = 1; i < count; i++) {
-        Move move = moves[i];
-        int move_score = scores[i];
-        int j = i - 1;
-        while (j >= 0 && scores[j] < move_score) {
-            moves[j + 1] = moves[j];
-            scores[j + 1] = scores[j];
-            j--;
-        }
-        moves[j + 1] = move;
-        scores[j + 1] = move_score;
+    Move ordered[MAX_MOVES];
+    int ordered_scores[MAX_MOVES];
+    int ordered_count = 0;
+    if (pv_index >= 0) {
+        ordered[ordered_count] = moves[pv_index];
+        ordered_scores[ordered_count++] = scores[pv_index];
     }
+
+    append_scored_group(moves, scores, count, pv_index, true,
+                        ordered, ordered_scores, &ordered_count);
+    for (int i = 0; i < count; i++) {
+        if (i == pv_index || scores[i] != 0) continue;
+        ordered[ordered_count] = moves[i];
+        ordered_scores[ordered_count++] = scores[i];
+    }
+    append_scored_group(moves, scores, count, pv_index, false,
+                        ordered, ordered_scores, &ordered_count);
+    memcpy(moves, ordered, (size_t)count * sizeof(*moves));
 }
 
 /*

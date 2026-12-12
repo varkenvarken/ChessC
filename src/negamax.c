@@ -8,6 +8,8 @@
 #define DEFAULT_MAX_DEPTH 64
 #define PV_MOVE_PRIORITY 1000000
 #define CAPTURE_SCORE_SCALE 10
+#define DOUBLED_PAWN_PENALTY 12
+#define ISOLATED_PAWN_PENALTY 10
 #define STOP_CHECK_INTERVAL 2048ULL
 #define STOP_CHECK_MASK (STOP_CHECK_INTERVAL - 1)
 #define NANOSECONDS_PER_SECOND 1000000000ULL
@@ -862,15 +864,16 @@ static int king_square_after_move(int king_square, int side, int moving_piece, M
 
 static const int8_t (*piece_square_tables(void))[BOARD_SQUARES] {
     static const int8_t tables[KING + 1][BOARD_SQUARES] = {
+        /* Pawn table keeps file centralization; advancement is scored separately. */
         [PAWN] = {
-             0,  0,  0,  0,  0,  0,  0,  0,
-            50, 50, 50, 50, 50, 50, 50, 50,
-            10, 10, 20, 30, 30, 20, 10, 10,
-             5,  5, 10, 25, 25, 10,  5,  5,
-             0,  0,  0, 20, 20,  0,  0,  0,
-             5, -5,-10,  0,  0,-10, -5,  5,
-             5, 10, 10,-20,-20, 10, 10,  5,
-             0,  0,  0,  0,  0,  0,  0,  0
+             0,  5, 10, 15, 15, 10,  5,  0,
+             0,  5, 10, 15, 15, 10,  5,  0,
+             0,  5, 10, 15, 15, 10,  5,  0,
+             0,  5, 10, 15, 15, 10,  5,  0,
+             0,  5, 10, 15, 15, 10,  5,  0,
+             0,  5, 10, 15, 15, 10,  5,  0,
+             0,  5, 10, 15, 15, 10,  5,  0,
+             0,  5, 10, 15, 15, 10,  5,  0
         },
         [KNIGHT] = {
            -50,-40,-30,-30,-30,-30,-40,-50,
@@ -997,11 +1000,69 @@ static void initialize_eval_state(Board *board) {
     board->eval.endgame = eval_is_endgame(&board->eval);
 }
 
+static int pawn_structure_score(const Board *board, int side) {
+    static const int passed_pawn_bonus[BOARD_RANKS] = {
+        0, 0, 5, 10, 20, 35, 60, 0
+    };
+    int side_id = side_index(side);
+    int file_counts[BOARD_FILES] = {0};
+    const PieceList *pawns = &board->pieces[side_id][PAWN];
+    const PieceList *enemy_pawns =
+        &board->pieces[side_index(-side)][PAWN];
+
+    for (int i = 0; i < pawns->count; i++) {
+        file_counts[pawns->squares[i] % BOARD_FILES]++;
+    }
+
+    int score = 0;
+    for (int file = 0; file < BOARD_FILES; file++) {
+        if (file_counts[file] > 1) {
+            score -= (file_counts[file] - 1) * DOUBLED_PAWN_PENALTY;
+        }
+    }
+
+    for (int i = 0; i < pawns->count; i++) {
+        int square = pawns->squares[i];
+        int rank = square / BOARD_FILES;
+        int file = square % BOARD_FILES;
+        int advance = side == WHITE ? rank : BOARD_RANKS - 1 - rank;
+        bool isolated =
+            (file == 0 || file_counts[file - 1] == 0) &&
+            (file == BOARD_FILES - 1 || file_counts[file + 1] == 0);
+        if (isolated) {
+            score -= ISOLATED_PAWN_PENALTY;
+        }
+
+        bool passed = true;
+        for (int enemy_index = 0;
+             enemy_index < enemy_pawns->count;
+             enemy_index++) {
+            int enemy_square = enemy_pawns->squares[enemy_index];
+            int enemy_rank = enemy_square / BOARD_FILES;
+            int enemy_file = enemy_square % BOARD_FILES;
+            int file_distance = enemy_file - file;
+            if (file_distance < 0) file_distance = -file_distance;
+            bool enemy_is_ahead = side == WHITE
+                ? enemy_rank > rank
+                : enemy_rank < rank;
+            if (file_distance <= 1 && enemy_is_ahead) {
+                passed = false;
+                break;
+            }
+        }
+        if (passed) {
+            score += passed_pawn_bonus[advance];
+        }
+    }
+
+    return score;
+}
+
 /*
  * Return the material and piece-square score from the side-to-move
  * perspective. Non-king tables use each piece's current square; king
  * placement uses the middlegame or endgame table selected by the current
- * phase.
+ * phase. Pawn structure is scored from the current pawn lists.
  */
 static int evaluate_stm(const Board *board) {
     int score = board->eval.score * board->side_to_move;
@@ -1022,6 +1083,7 @@ static int evaluate_stm(const Board *board) {
         if(board->pieces[side][ROOK].count >= 2) score -= sign * 10;
         /* small penalty for knights when board gets less crowded */
         score -= sign * board->pieces[side][KNIGHT].count * (8 - board->pieces[side][PAWN].count) * 4;
+        score += sign * pawn_structure_score(board, piece_side);
     }
 
     for (int side = 0; side < 2; side++) {

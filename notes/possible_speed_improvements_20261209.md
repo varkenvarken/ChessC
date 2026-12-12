@@ -63,6 +63,18 @@ elapsed time was 3,587.0 ms for the baseline and 3,715.1 ms for this change
 not demonstrated a speedup, so evaluate it in the stated tournament before
 keeping it as a performance improvement.
 
+## Evaluation Update: Pawn Structure
+
+The static evaluation now penalizes doubled pawns by 12 centipawns per extra
+pawn on a file and isolated pawns by 10 centipawns each. Passed pawns receive
+an advancement bonus of 0, 0, 5, 10, 20, 35, or 60 centipawns from the home
+rank through the seventh rank, provided no opposing pawn is ahead on the same
+or an adjacent file. These terms are calculated from the current pawn lists,
+so they require no additional make/unmake cache state.
+
+The pawn piece-square table is rank-neutral and retains only a modest central
+file preference; advancement is handled by the passed-pawn bonus instead.
+
 ## Recommendations
 
 1. **Piece-list update optimization is implemented, but needs follow-up for

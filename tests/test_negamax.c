@@ -263,13 +263,13 @@ static void test_evaluation_and_attacks(void) {
     board_from_fen(&board, "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1");
     int e2_pawn_score = evaluate_stm(&board);
     assert(board.eval.score == 100);
-    assert(e2_pawn_score == 80);
+    assert(e2_pawn_score == 105);
     board.side_to_move = -1;
     assert(evaluate_stm(&board) == -e2_pawn_score);
     assert(!is_king_attacked(&board, -1));
 
     board_from_fen(&board, "4k3/8/8/8/4P3/8/8/4K3 w - - 0 1");
-    assert(evaluate_stm(&board) == e2_pawn_score + 40);
+    assert(evaluate_stm(&board) == e2_pawn_score + 10);
 
     board_from_fen(&board, "4k3/4p3/8/8/8/8/8/4K3 b - - 0 1");
     assert(evaluate_stm(&board) == e2_pawn_score);
@@ -286,6 +286,45 @@ static void test_evaluation_and_attacks(void) {
 
     board_from_fen(&board, "4k3/8/8/8/8/8/4r3/4K3 w - - 0 1");
     assert(is_king_attacked(&board, 1));
+}
+
+static void assert_eval_cache_consistent(const Board *board);
+
+static void test_pawn_structure_evaluation(void) {
+    Board board;
+
+    const int8_t (*pawn_table)[BOARD_SQUARES] = piece_square_tables();
+    for (int file = 0; file < BOARD_FILES; file++) {
+        int file_score = pawn_table[PAWN][file];
+        for (int rank = 1; rank < BOARD_RANKS; rank++) {
+            assert(pawn_table[PAWN][rank * BOARD_FILES + file] == file_score);
+        }
+    }
+
+    board_from_fen(&board, "4k3/8/8/8/8/1P6/1P6/4K3 w - - 0 1");
+    assert(pawn_structure_score(&board, WHITE) == -27);
+
+    board_from_fen(&board, "4k3/8/8/8/8/8/1P6/4K3 w - - 0 1");
+    assert(pawn_structure_score(&board, WHITE) == -10);
+
+    board_from_fen(&board, "4k3/8/1P6/8/8/8/8/4K3 w - - 0 1");
+    int blocked_score = pawn_structure_score(&board, WHITE);
+    board_from_fen(&board, "4k3/2p5/1P6/8/8/8/8/4K3 w - - 0 1");
+    assert(pawn_structure_score(&board, WHITE) == blocked_score - 35);
+
+    board_from_fen(&board, "4k3/8/8/8/8/1p6/8/4K3 b - - 0 1");
+    int black_blocked_score = pawn_structure_score(&board, BLACK);
+    board_from_fen(&board, "4k3/8/8/8/8/1p6/2P5/4K3 b - - 0 1");
+    assert(pawn_structure_score(&board, BLACK) == black_blocked_score - 35);
+
+    board_from_fen(&board, "4k3/8/8/8/8/1P6/1P6/4K3 w - - 0 1");
+    assert_eval_cache_consistent(&board);
+    int original_score = evaluate_stm(&board);
+    UndoInfo move = make_move(&board, (Move){17, 25, 0});
+    assert_eval_cache_consistent(&board);
+    unmake_move(&board, move);
+    assert(evaluate_stm(&board) == original_score);
+    assert_eval_cache_consistent(&board);
 }
 
 static void assert_eval_cache_consistent(const Board *board) {
@@ -445,6 +484,7 @@ int main(void) {
     test_castling_generation_and_undo();
     test_make_unmake_and_uci_moves();
     test_evaluation_and_attacks();
+    test_pawn_structure_evaluation();
     test_endgame_phase_cache();
     test_incremental_evaluation_updates();
     test_king_square_tracking();
